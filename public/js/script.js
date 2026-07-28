@@ -520,7 +520,7 @@ window.onload = async (e) => {
             //popupInfo.innerText = `Welcome here :D!`;
         }, 500);
 
-        /*await loadVisitors();
+        await loadVisitors();
         const userRepo = await client.getSpecificRepo(username, "BlazeInferno64");
         const user = await client.getUser(username);
         //console.log(user);
@@ -538,7 +538,7 @@ window.onload = async (e) => {
 
 
         // Render all projects from the PROJECTS config array (see top of this file)
-        loadAllProjects();*/
+        loadAllProjects();
 
     } catch (error) {
         if (navigator && !navigator.onLine) {
