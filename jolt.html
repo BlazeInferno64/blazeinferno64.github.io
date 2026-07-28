@@ -10,7 +10,7 @@
     <title>Jolt - The fast minimalistic code editor | Made by BlazeInferno64 | Free online browser-based code editor for
         JavaScript</title>
     <link rel="icon"
-        href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAAACXBIWXMAAAsTAAALEwEAmpwYAAAD+UlEQVR4nO2ZXUhTYRzGB2baTKikCAtDouk055w6Tx+mRIkVVjIRBLPsQvwq8/Om267sJgKNrropxEAvtLsM+jDoonqvytF2UWEJUYFBZR/6j3c62dbOPMfNs+28zwPPzd5zdnb+v3fv/znvMRggCIIgCIIgCIIgCIIgSEbM6aplTtcMc7oJdvvYNfNy6k2NFgBQfKcshI8aAIj2Tbpj2gDgFAzAiykXjUw8ocHhcRocHqPRiUnPZ0rHmc6sOQBe0Gu3R/3MP1M6znRmzQHwmR1Y4IHhccXjTGeOAoCx/wp84+644nGmM2sOINgSM/JgUvE405k1B8AbKi8yn+lyTTjUONOZNQcAuwGAxZABwAkAQtugNQCTTRLaDAAkABDZDAAkABDZDAAkABDZDAAkABDZDAAkABDZDAAkAIi2C05bqY8Slt32LgUAtPSx/kw/AI6hdADQ0ueebvEDcLDdDABa2bzPTl0/E5eL3z2XSDn77QCglUsvmP1m/9nJLZpeX3gANUPpfgAq+zMBIBzb6y3U+Gyz4uNb36f4AbCdsgY9jn9nUW0+AMjZVm2l+vtbqW9hsZCRjp98vPfvOqod2U55RwoBwGtLpc1TFF4c32JGOn76Htf5LYlOXN9F2ZJdXAC55UVUfWunJ7X4FkcNADXxM9g1+PJV3mcSCwCPiHz2dc4mBS2KUgBq42eoa51/vonsdRZ9A8gqLqGKK7vp4qcNIYvR7E6hQx3ZEY+fB1pyqNm1Ufa6vfMJVHdvG1kqCvUJoPWtf1oJdPsHIx2+vIeyitYufmbZSzzHhfr3dX1fT1UDGfoDIHfDnbOLDdGssiEqjZ+h+k/Pb//Gr7YHxT0Ax50dlFtWpKrw3LzYgc1U7XdwFzryPUuXsADapo2K1vu12v3kzx4Nj9PEANA+bZT9u595lEYFVQWKvytw1vKGrKbwfAniPaT3j0BLEI+NJ29mUM+v4Lm/ey7RM75SLwhn99ObxDq+JssWnj9Nq/lXxg0A3+0Dvi8jW4BpI5Vdyo747iePoS1u+Rja/WNxAqh9Oo47AF7zJ9COL/IzMdK7n7IReGEx/+cdXd3+UNwC8K7FDr4WzysHsNr4Gaz4Ta9TSWrcG9Y9xDUAk88WdNOr1BUBhPPy3fe8js/Jnl6g9KFP9wBMSw2y8mqm50lUDkA48ZMfz1MPPyentDhiv1s3AExLth4voIaHaRGPn/xcnvsj/Xt1B8AUoy/fhQdQGuWX78IDqInyy3fhAbSGsfsJADo2AwAJAEQ2AwAJAEQ2AwAJAEQ2AwAJAEQ2AwAJAEQ2AwAJAEQ2AwBJbACwGwBYDBkAnAAgtA0QBEEQBEEQBEEQBEEQZAiuf1njulfecT1jAAAAAElFTkSuQmCC"
+        href="./public/img/jolt.png"
         type="image/x-icon">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
         crossorigin="anonymous" referrerpolicy="no-referrer" />
@@ -46,7 +46,7 @@
             align-items: center;
             justify-content: center;
             min-height: 100vh;
-            padding: 40px 20px;
+            padding: 5px 20px;
         }
 
         .code {
@@ -59,6 +59,68 @@
             border-radius: 12px;
             overflow: hidden;
             box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Kept intentionally slim (small font, tight padding, small margin) so it
+           adds minimal height to the page — the goal is a footer that never
+           forces a scrollbar on its own. */
+        .footer {
+            width: 100%;
+            max-width: 900px;
+            margin-top: 25px;
+            padding: 12px 20px;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            column-gap: 10px;
+            row-gap: 2px;
+            background-color: rgba(26, 28, 35, 0.5);
+            border: 1px solid #2d313f;
+            border-radius: 10px;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            text-align: center;
+        }
+
+        .footer p {
+            font-size: 12px;
+            line-height: 1.5;
+            color: #7a869c;
+            letter-spacing: 0.2px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .footer p:not(:last-child)::after {
+            content: '';
+            width: 3px;
+            height: 3px;
+            border-radius: 50%;
+            background-color: #2d313f;
+            display: inline-block;
+            margin-left: 10px;
+        }
+
+        .footer-credit {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            color: #04d671;
+            font-weight: 600;
+            text-decoration: none;
+            transition: color 0.2s ease, filter 0.2s ease;
+        }
+
+        .footer-credit i {
+            font-size: 12px;
+        }
+
+        .footer-credit:hover {
+            color: #3dffa0;
+            filter: drop-shadow(0 0 6px rgba(4, 214, 113, 0.5));
         }
 
         .editor-header {
@@ -101,9 +163,7 @@
         .editor-highlight {
             position: absolute;
             top: 0;
-            /* Changed from inset: 0 */
             left: 0;
-            /* Changed from inset: 0 */
             width: 100%;
             height: 100%;
             padding: 20px;
@@ -120,16 +180,6 @@
 
         .editor-textarea {
             z-index: 2;
-            /* white-space: pre lives here only. It used to be on the shared
-               rule above, but .editor-highlight's only direct content is
-               whitespace (the indentation/newline sitting between the div's
-               opening tag and the nested <pre> in the markup below). With
-               white-space:pre applied to the div itself, that incidental
-               whitespace got preserved as a visible blank line, pushing the
-               highlighted code down and out of sync with the textarea. The
-               nested <pre>/<code> already force white-space:pre !important
-               on themselves further down, so this doesn't change how code
-               is displayed. */
             white-space: pre;
             background: transparent;
             color: transparent;
@@ -158,11 +208,6 @@
             background: #2d323f;
         }
 
-        /* Without this, selecting text reveals the textarea's own (normally
-           invisible) glyphs on top of the Prism overlay underneath — the
-           browser's default selection style ignores -webkit-text-fill-color,
-           so the raw text "un-hides" itself while selected, making it look
-           like the syntax-highlighted text is duplicated/misaligned. */
         .editor-textarea::selection {
             background: rgba(4, 214, 113, 0.25);
             color: transparent;
@@ -197,11 +242,8 @@
             border: none !important;
             box-shadow: none !important;
             text-shadow: none !important;
-            /* Kills Prism's blurry shadow */
             word-spacing: normal !important;
-            /* Forces 1:1 pixel alignment */
             letter-spacing: normal !important;
-            /* Forces 1:1 pixel alignment */
             tab-size: inherit !important;
             -moz-tab-size: inherit !important;
             white-space: pre !important;
@@ -265,6 +307,8 @@
             align-items: center;
             gap: 8px;
             transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            -webkit-user-select: none;
+            user-select: none;
         }
 
         button i {
@@ -320,6 +364,39 @@
         #share-page:active {
             transform: translateY(1px);
             box-shadow: 0 0 10px rgba(56, 189, 248, 0.05);
+        }
+
+        /* ── Mobile Action Buttons Optimization ──────────────────────── */
+        @media (max-width: 600px) {
+            .actions-bar {
+                gap: 8px;
+                padding: 10px 12px;
+            }
+
+            .actions-bar button {
+                flex: 1;
+                justify-content: center;
+                padding: 10px 6px;
+                font-size: 12px;
+                gap: 5px;
+                white-space: nowrap;
+            }
+
+            .actions-bar button i,
+            .actions-bar button .material-symbols-outlined {
+                font-size: 16px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .actions-bar button span {
+                font-size: 11px;
+            }
+
+            .actions-bar {
+                padding: 8px;
+                gap: 6px;
+            }
         }
 
         .console-container {
@@ -394,7 +471,6 @@
         .toast-gateway {
             position: fixed;
             bottom: -150px;
-            /* Further down when hidden to clear box-shadow */
             right: 24px;
             background-color: #16181e;
             border: 1px solid #04d671;
@@ -405,7 +481,6 @@
             justify-content: space-between;
             width: 320px;
             height: 135px;
-            /* Fixed height ensures it fits perfectly */
             box-shadow: 0 10px 30px rgba(4, 214, 113, 0.15);
             z-index: 9999;
             transition: bottom 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.15);
@@ -413,7 +488,6 @@
 
         .toast-gateway.show {
             bottom: 24px;
-            /* Matches the right spacing flawlessly */
         }
 
         .toast-header {
@@ -763,7 +837,6 @@
             }
 
             .modal-input {
-                /* 16px prevents iOS Safari from auto-zooming the page on focus */
                 font-size: 16px;
                 padding: 12px 12px;
             }
@@ -877,11 +950,26 @@
         </div>
     </div>
 
+    <!--Footer design-->
+
+    <div class="footer">
+        <p>
+            Copyright (c) 2026 <a class="footer-credit" href="https://github.com/BlazeInferno64" target="_blank"
+                rel="noopener noreferrer"><i class="fa-brands fa-github"></i> BlazeInferno64</a>
+        </p>
+
+        <p>
+            All rights reserved.
+        </p>
+    </div>
+
     <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-clike.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-typescript.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-json.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/BlazeInferno64/platformify.js@main/platformify.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/acorn/8.11.3/acorn.min.js"></script>
 
     <script>
         const codeInput = document.getElementById('code');
@@ -892,6 +980,21 @@
         const shareBtn = document.getElementById('share-page');
         const consoleScreen = document.getElementById('console');
         const runTxt = document.getElementById('run-txt');
+
+        // Code running shortcut for Windows, Mac & Linux
+        document.addEventListener("keydown", async (event) => {
+            // Check for Cmd on Mac OR Ctrl on Windows/Linux
+            const isExecutionKey = event.metaKey || event.ctrlKey;
+
+            if (isExecutionKey && event.key === 'Enter') {
+                event.preventDefault(); // Prevents newline insertion or form submission
+
+                //console.log('Running code...');
+                // executeCode() goes here!
+                await executeCode();
+            }
+        })
+
 
         // Gateway Elements
         const consentToast = document.getElementById('consent-toast');
@@ -920,41 +1023,87 @@
 
         codeInput.addEventListener('input', () => {
             syncHighlight();
-            // The highlighted <pre><code> content just changed height, and typing
-            // (or deleting) near the bottom/right edge can trigger the browser's
-            // own auto-scroll of the textarea in this same tick. Wait two frames
-            // so layout (and any auto-scroll) has settled before copying the
-            // scroll position over — otherwise the overlay can drift out of sync.
             requestAnimationFrame(() => {
                 requestAnimationFrame(syncScroll);
             });
-            // Bigger edits (e.g. deleting a whole word, especially on longer
-            // loaded files) can cause a heavier reflow that occasionally takes
-            // a little longer than two frames to fully settle. This trailing
-            // re-sync is a cheap safety net that catches those slower cases.
             setTimeout(syncScroll, 60);
         });
         codeInput.addEventListener('scroll', syncScroll);
 
 
         // ── Run Logic Handler Function ─────────────────────────────────
+        let currentSrc = '';
+
         async function executeCode() {
             runTxt.textContent = 'Running…';
             consoleScreen.innerHTML = '';
             const outputStart = consoleOutputCount;
 
+            const src = codeInput.value;
+            if (!src.trim()) { console.warn('The editor is empty. Write some code first!'); return; }
+            currentSrc = src;
+
             try {
-                const src = codeInput.value;
-                if (!src.trim()) { console.warn('The editor is empty. Write some code first!'); return; }
                 const result = await new Function(`return (async () => { ${src} })()`)();
                 if (consoleOutputCount === outputStart && result !== undefined) {
                     appendLog(processArgs([result]), 'log');
                 }
             } catch (err) {
-                console.error(err);
+                formatError(err, src)
             } finally {
                 runTxt.textContent = 'Run Code';
             }
+        }
+
+        const EVAL_WRAPPER_PREFIX = 'return (async () => { ';
+        const EVAL_WRAPPER_LINE_OFFSET = 2;
+
+        function buildErrorOutput(err, src) {
+            const lines = src.split('\n');
+            let lineNumber = 1;
+            let columnNumber = 1;
+
+            if (err && err.stack) {
+                const match = err.stack.match(/<anonymous>:(\d+):(\d+)/);
+                if (match) {
+                    const rawLine = parseInt(match[1], 10);
+                    const rawColumn = parseInt(match[2], 10);
+                    lineNumber = Math.max(1, rawLine - EVAL_WRAPPER_LINE_OFFSET);
+                    columnNumber = lineNumber === 1
+                        ? Math.max(1, rawColumn - EVAL_WRAPPER_PREFIX.length)
+                        : Math.max(1, rawColumn);
+                } else if (err instanceof SyntaxError && window.acorn) {
+                    try {
+                        window.acorn.parse(`${EVAL_WRAPPER_PREFIX}${src} })()`, {
+                            ecmaVersion: 'latest',
+                            sourceType: 'script',
+                            allowReturnOutsideFunction: true
+                        });
+                    } catch (parseErr) {
+                        if (parseErr && parseErr.loc) {
+                            lineNumber = Math.max(1, parseErr.loc.line);
+                            columnNumber = lineNumber === 1
+                                ? Math.max(1, parseErr.loc.column - EVAL_WRAPPER_PREFIX.length + 1)
+                                : Math.max(1, parseErr.loc.column + 1);
+                        }
+                    }
+                }
+            }
+
+            const faultyLine = lines[lineNumber - 1] || src;
+            const caretPadding = ' '.repeat(Math.max(0, columnNumber - 1));
+
+            return [
+                faultyLine,
+                `${caretPadding}^`,
+                '',
+                `${err.name}: ${err.message}`,
+                `    at eval (eval at executeCode (${window.location}), <anonymous>:${lineNumber}:${columnNumber})`
+            ].join('\n');
+        }
+
+        function formatError(err, src) {
+            console.error(buildErrorOutput(err, src));
         }
 
         // ── URL Query Parameter Code Loader (With Base64 Fallback) ─────
@@ -970,7 +1119,6 @@
             }
             codeInput.selectionStart = codeInput.selectionEnd = codeInput.value.length;
 
-            // Trigger gateway toast notification if run=true parameter exists
             if (autoRunParam === 'true') {
                 setTimeout(() => {
                     consentToast.classList.add('show');
@@ -1002,7 +1150,7 @@
         function processArgs(args) {
             return args.map(arg => {
                 if (arg instanceof Error) {
-                    return { type: 'text', content: arg.stack || `${arg.name}: ${arg.message}` };
+                    return { type: 'text', content: buildErrorOutput(arg, currentSrc) };
                 }
                 if (arg !== null && typeof arg === 'object') {
                     try {
@@ -1175,10 +1323,8 @@
         console.warn = (...a) => { _warn(...a); appendLog(processArgs(a), 'warn'); };
         console.error = (...a) => { _error(...a); appendLog(processArgs(a), 'error'); };
 
-        // Manual Execution Button Hook
         runBtn.addEventListener('click', executeCode);
 
-        // ── Gateway Toast Interaction Controllers ──────────────────────
         function closeToast() {
             consentToast.classList.remove('show');
         }
@@ -1191,7 +1337,6 @@
         toastIgnore.addEventListener('click', closeToast);
         toastClose.addEventListener('click', closeToast);
 
-        // ── Clipboard Copy Feature implementation ──────────────────────
         copyBtn.addEventListener('click', async () => {
             const textToCopy = consoleScreen.innerText;
             if (textToCopy === 'Code Output here...') return;
@@ -1205,14 +1350,12 @@
             }
         });
 
-        // ── Web Share API Implementation ──────────────────────────────
         shareBtn.addEventListener('click', async () => {
             const currentCode = codeInput.value;
             const shareUrl = new URL(window.location.href);
 
             const encodedCode = btoa(String.fromCharCode(...new TextEncoder().encode(currentCode)));
             shareUrl.searchParams.set('code', encodedCode);
-            // Optional: You can append &run=true to generated links manually if desired
 
             const shareData = {
                 title: 'Jolt Code Snippet',
@@ -1240,7 +1383,6 @@
             }
         });
 
-        // ── External JavaScript Loader ──────────────────────────────────
         (function externalScriptLoader() {
             const menuBtn = document.getElementById('scripts-menu-btn');
             const overlay = document.getElementById('script-modal-overlay');
@@ -1251,8 +1393,6 @@
             const statusEl = document.getElementById('script-status');
             const listEl = document.getElementById('scripts-list');
 
-            // Tracks every external script currently loaded into the runtime,
-            // keyed by its normalized URL. No artificial cap on how many can be added.
             const loadedScripts = new Map();
 
             function setStatus(message, kind) {
@@ -1279,10 +1419,6 @@
                 }
             }
 
-            // GitHub serves raw files with Content-Type: text/plain + nosniff,
-            // which browsers refuse to execute as a script (CORB). Transparently
-            // rewrite such URLs to their jsDelivr mirror, which serves the
-            // correct application/javascript content type.
             function resolveLoadableUrl(url) {
                 const rawGithubPattern =
                     /^https:\/\/raw\.githubusercontent\.com\/([^/]+)\/([^/]+)\/(?:refs\/heads\/)?([^/]+)\/(.+)$/;
@@ -1347,7 +1483,7 @@
 
                 const scriptEl = document.createElement('script');
                 scriptEl.src = loadUrl;
-                scriptEl.async = false; // preserve the order scripts were added in
+                scriptEl.async = false;
 
                 scriptEl.onload = () => {
                     loadedScripts.set(url, { el: scriptEl });
@@ -1362,7 +1498,7 @@
                     if (scriptEl.parentNode) scriptEl.parentNode.removeChild(scriptEl);
                     const hint = rewritten
                         ? 'Failed to load script via jsDelivr as well. The file may not exist on that branch/path.'
-                        : 'Failed to load script. If this is a raw.githubusercontent.com URL, GitHub serves it with a content type browsers refuse to execute — try the jsDelivr mirror instead (cdn.jsdelivr.net/gh/user/repo@branch/path).';
+                        : 'Failed to fetch script!';
                     setStatus(hint, 'error');
                     fetchBtn.disabled = false;
                     fetchTxt.textContent = 'Fetch Script';
@@ -1399,7 +1535,6 @@
             });
         })();
 
-        // ── Drag & Drop File Loader (JavaScript / JSON / TypeScript) ────
         (function dragDropLoader() {
             const editorWrap = document.querySelector('.editor-wrap');
             const dropHint = document.getElementById('drop-hint');
@@ -1410,7 +1545,6 @@
             const DEFAULT_HINT_TEXT = 'Drop a .js, .json, or .ts file to load it';
             const DEFAULT_HINT_ICON = 'fa-solid fa-file-arrow-down';
 
-            // Supported file extensions and how each should be highlighted/labeled.
             const LANGUAGES = {
                 js: { grammar: 'javascript', className: 'language-js', label: 'JavaScript', icon: 'fab fa-js-square' },
                 mjs: { grammar: 'javascript', className: 'language-js', label: 'JavaScript', icon: 'fab fa-js-square' },
@@ -1461,11 +1595,6 @@
                     codeInput.value = reader.result;
                     applyLanguage(info);
                     syncHighlight();
-                    // Wait for the (possibly large) re-highlighted content to finish
-                    // laying out before touching focus/caret. Also set the selection
-                    // BEFORE calling focus(), so the browser never paints a frame
-                    // with the caret at its old/default position first — that stray
-                    // paint is what shows up as a "ghost" cursor mid-word.
                     requestAnimationFrame(() => {
                         requestAnimationFrame(() => {
                             syncScroll();
@@ -1489,7 +1618,7 @@
             });
 
             editorWrap.addEventListener('dragover', (e) => {
-                e.preventDefault(); // required to allow dropping
+                e.preventDefault();
             });
 
             editorWrap.addEventListener('dragleave', () => {
@@ -1506,7 +1635,6 @@
             });
         })();
     </script>
-    <script src="https://cdn.jsdelivr.net/gh/BlazeInferno64/platformify.js@main/platformify.js"></script>
 </body>
 
 </html>
