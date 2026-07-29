@@ -8,10 +8,8 @@
         content="Jolt, BlazeInferno64, online code editor, JavaScript editor, browser-based code editor, free code editor, minimalistic code editor, fast code editor">
     <meta name="description" content="Jolt is a fast and minimalistic online code editor for JavaScript">
     <title>Jolt - The fast minimalistic code editor | Made by BlazeInferno64 | Free online browser-based code editor for
-        JavaScript</title>
-    <link rel="icon"
-        href="./public/img/jolt.png"
-        type="image/x-icon">
+        JavaScript, TypeScript & JSON now directly in your browser!</title>
+    <link rel="icon" href="./public/img/jolt.png" type="image/x-icon">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
         crossorigin="anonymous" referrerpolicy="no-referrer" />
     <link rel="stylesheet" href="https://fonts.cdnfonts.com/css/geist-mono" />
@@ -121,6 +119,24 @@
         .footer-credit:hover {
             color: #3dffa0;
             filter: drop-shadow(0 0 6px rgba(4, 214, 113, 0.5));
+        }
+
+        .footer p.system-badge {
+            cursor: help;
+            transition: color 0.2s ease;
+        }
+
+        .footer p.system-badge i {
+            font-size: 12px;
+        }
+
+        .footer p.system-badge:hover {
+            color: #c7d0e0;
+        }
+
+        .footer p.system-badge .badge-value {
+            color: #c7d0e0;
+            font-weight: 600;
         }
 
         .editor-header {
@@ -248,6 +264,97 @@
             -moz-tab-size: inherit !important;
             white-space: pre !important;
             overflow: visible !important;
+        }
+
+        /* ── IntelliSense-style Autocomplete (self-contained, additive) ── */
+        .jolt-ac-popup {
+            position: absolute;
+            z-index: 5;
+            min-width: 190px;
+            max-width: 320px;
+            max-height: 210px;
+            overflow-y: auto;
+            background-color: #1a1c23;
+            border: 1px solid #232731;
+            border-radius: 8px;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+            font-family: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 12.5px;
+            padding: 4px;
+            display: none;
+            scrollbar-width: thin;
+            scrollbar-color: #232731 #1a1c23;
+        }
+
+        .jolt-ac-popup.show {
+            display: block;
+        }
+
+        .jolt-ac-popup::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .jolt-ac-popup::-webkit-scrollbar-thumb {
+            background: #232731;
+            border-radius: 3px;
+        }
+
+        .jolt-ac-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 8px;
+            border-radius: 5px;
+            cursor: pointer;
+            color: #cdd3de;
+            white-space: nowrap;
+        }
+
+        .jolt-ac-item.active,
+        .jolt-ac-item:hover {
+            background-color: rgba(4, 214, 113, 0.14);
+            color: #f2fff8;
+        }
+
+        .jolt-ac-kind {
+            flex: 0 0 auto;
+            width: 17px;
+            height: 17px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 9.5px;
+            font-weight: 700;
+            color: #0d0e12;
+        }
+
+        .jolt-ac-kind.kw {
+            background-color: #38bdf8;
+        }
+
+        .jolt-ac-kind.fn {
+            background-color: #04d671;
+        }
+
+        .jolt-ac-kind.var {
+            background-color: #ffca28;
+        }
+
+        .jolt-ac-kind.prop {
+            background-color: #c084fc;
+        }
+
+        .jolt-ac-label {
+            flex: 1 1 auto;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .jolt-ac-detail {
+            flex: 0 0 auto;
+            color: #565d6d;
+            font-size: 10.5px;
         }
 
         /* ── Drag & Drop File Loader ──────────────────────────────────── */
@@ -941,7 +1048,7 @@
                 <input type="url" id="script-url-input" class="modal-input" placeholder="https://example.com/script.js"
                     autocomplete="off" spellcheck="false" />
                 <button id="fetch-script" style="font-size: 1.1rem;">
-                    <i class="material-symbols-outlined" style="font-size: 1.3rem;">download_2</i>
+                    <i class="material-symbols-outlined" style="font-size: 1.3rem;">cloud_download</i>
                     <span id="fetch-script-txt">Fetch Script</span>
                 </button>
                 <div id="script-status" class="script-status"></div>
@@ -961,6 +1068,17 @@
         <p>
             All rights reserved.
         </p>
+
+        <!-- Runtime info: browser engine + OS, filled in via platformify.js -->
+        <p id="js-engine-display" class="system-badge" style="display: none;">
+            <i class="fa-solid fa-gear" style="color: #04d671;"></i>
+            <span id="engine-info"></span>
+        </p>
+
+        <p id="os-platform-display" class="system-badge" style="display: none;">
+            <i id="platform-icon" class="fa-solid fa-desktop" style="color: #04d671;"></i>
+            <span id="platform-info"></span>
+        </p>
     </div>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
@@ -972,6 +1090,42 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/acorn/8.11.3/acorn.min.js"></script>
 
     <script>
+        const jsEngines = {
+            'Chromium': 'V8',
+            'Google Chrome': 'V8',
+            'Microsoft Edge': 'V8',
+            'Opera': 'V8',
+            'Brave': 'V8',
+            'Firefox': 'SpiderMonkey',
+            'Safari': 'JavaScriptCore',
+        }
+
+        // payload.platform (from platformify.js) is the OS ("Windows", "macOS", ...),
+        // not the browser — so it can never be used to key into jsEngines directly.
+        // The browser identity instead comes from userAgentData "brands" (with the
+        // "Not;A=Brand" greasing entry filtered out), falling back to UA sniffing
+        // for browsers/environments that don't expose userAgentData.
+        function resolveBrowserEngine(payload) {
+            const brands = (payload && payload.browser && Array.isArray(payload.browser.brands))
+                ? payload.browser.brands.map(b => b.brand)
+                : [];
+            const realBrands = brands.filter(b => !/not.*a.*brand/i.test(b));
+
+            for (const brand of realBrands) {
+                if (jsEngines[brand]) {
+                    return { browser: brand, engine: jsEngines[brand] };
+                }
+            }
+
+            const ua = (payload && payload.userAgent) || navigator.userAgent || '';
+            if (/Edg\//.test(ua)) return { browser: 'Edge', engine: 'V8' };
+            if (/OPR\//.test(ua)) return { browser: 'Opera', engine: 'V8' };
+            if (/Firefox\//.test(ua)) return { browser: 'Firefox', engine: 'SpiderMonkey' };
+            if (/Safari\//.test(ua) && !/Chrome\//.test(ua)) return { browser: 'Safari', engine: 'JavaScriptCore' };
+            if (/Chrome\//.test(ua) || /Chromium\//.test(ua)) return { browser: 'Chrome', engine: 'V8' };
+
+            return { browser: 'Unknown browser', engine: 'Unknown engine' };
+        }
         const codeInput = document.getElementById('code');
         const highlightCode = document.getElementById('highlight-code');
         const highlightDiv = document.querySelector('.editor-highlight');
@@ -980,6 +1134,8 @@
         const shareBtn = document.getElementById('share-page');
         const consoleScreen = document.getElementById('console');
         const runTxt = document.getElementById('run-txt');
+
+        let clientPlatform = null;
 
         // Code running shortcut for Windows, Mac & Linux
         document.addEventListener("keydown", async (event) => {
@@ -994,6 +1150,84 @@
                 await executeCode();
             }
         })
+
+        const platformifyClient = new Platformify();
+
+        // Keep the *full* payload around (not just payload.platform) since the
+        // engine lookup needs payload.browser.brands / payload.userAgent too.
+        const platformPromise = platformifyClient.getSystemInfo()
+            .then(payload => {
+                clientPlatform = payload.platform;
+                return payload;
+            })
+            .catch(() => null);
+
+        // Update footer display after resolving platformify
+        platformPromise.then(payload => {
+            const engineDisplay = document.getElementById('js-engine-display');
+            const engineInfo = document.getElementById('engine-info');
+            const osDisplay = document.getElementById('os-platform-display');
+            const platformInfo = document.getElementById('platform-info');
+
+            const { browser, engine } = resolveBrowserEngine(payload);
+
+            if (engineDisplay && engineInfo) {
+                engineInfo.textContent = `${browser} · ${engine}`;
+                engineDisplay.title = payload
+                    ? `${browser}'s' ${payload.browser && payload.browser.brands ? `JavaScript engine is powered by ${engine}` : 'user agent string'}`
+                    : 'Detected via user agent string fallback';
+                engineDisplay.style.display = 'inline-flex';
+
+                engineDisplay.addEventListener("click", (e) => {
+                    alert(`${browser}'s JavaScript engine is powered by ${engine}!`)
+                })
+            }
+
+            if (osDisplay && platformInfo) {
+                const os = (payload && payload.platform) || clientPlatform || 'Unknown OS';
+                let osLabel = os;
+                // Android's kernel is Linux, so environments without userAgentData
+                // (or that fall back to the legacy navigator.platform) report
+                // "Linux" instead of "Android" — detect it explicitly via UA.
+                const uaForOs = (payload && payload.userAgent) || navigator.userAgent || '';
+                const isAndroid = /Android/i.test(uaForOs);
+                const isIOS = /iPhone|iPad|iPod/i.test(uaForOs);
+
+                if (isAndroid) {
+                    osLabel = 'Android';
+                } else if (payload && payload.osDetails && payload.osDetails.windowsVersion) {
+                    osLabel = payload.osDetails.windowsVersion;
+                } else if (payload && payload.osDetails && payload.osDetails.osVersion) {
+                    osLabel = `${os} ${payload.osDetails.osVersion}`;
+                }
+                platformInfo.textContent = osLabel;
+
+                // Mobile phone icon for Android/iOS, desktop icon for everything else
+                const platformIcon = document.getElementById('platform-icon');
+                if (platformIcon) {
+                    if (isAndroid || isIOS) {
+                        platformIcon.classList.remove('fa-desktop');
+                        platformIcon.classList.add('fa-mobile-screen-button');
+                    } else {
+                        platformIcon.classList.remove('fa-mobile-screen-button');
+                        platformIcon.classList.add('fa-desktop');
+                    }
+                }
+
+                const cpu = payload && payload.cpu;
+                const ram = payload && payload.ram;
+                const tooltipParts = [];
+                if (cpu) tooltipParts.push(`${cpu.cores}-core ${cpu.architecture}`);
+                if (ram) tooltipParts.push(`${ram.deviceMemoryGB} GB RAM`);
+                osDisplay.title = tooltipParts.length ? tooltipParts.join(' · ') : os;
+                osDisplay.addEventListener("click", (e) => {
+                    alert(`Your machine's info/specs\n${osDisplay.title}`);
+                })
+                osDisplay.style.display = 'inline-flex';
+            }
+        }).catch(() => {
+            // Optional fallback display
+        });
 
 
         // Gateway Elements
@@ -1633,6 +1867,384 @@
                 const files = e.dataTransfer && e.dataTransfer.files;
                 if (files && files.length > 0) loadFile(files[0]);
             });
+        })();
+    </script>
+
+    <!-- ================================================================
+         Jolt — Lightweight JavaScript Autocomplete (VS Code-ish IntelliSense)
+         ----------------------------------------------------------------
+         Kept in its own script block on purpose: it only *reads* the
+         editor's value/selection and dispatches a standard 'input' event
+         to re-use the existing syncHighlight()/syncScroll() pipeline.
+         It never overrides or rewrites any function/variable from the
+         editor's default script above.
+         ================================================================ -->
+    <script>
+        (function joltAutocomplete() {
+            const codeInput = document.getElementById('code');
+            const editorWrap = document.querySelector('.editor-wrap');
+            if (!codeInput || !editorWrap) return;
+
+            // ── Suggestion dictionary ───────────────────────────────────
+            const KEYWORDS = [
+                'const', 'let', 'var', 'function', 'return', 'if', 'else', 'for', 'while',
+                'do', 'switch', 'case', 'default', 'break', 'continue', 'try', 'catch',
+                'finally', 'throw', 'new', 'class', 'extends', 'super', 'import', 'export',
+                'from', 'async', 'await', 'yield', 'typeof', 'instanceof', 'in', 'of',
+                'void', 'delete', 'this', 'null', 'undefined', 'true', 'false', 'static',
+                'get', 'set', 'constructor'
+            ];
+
+            const GLOBALS = [
+                'console', 'window', 'document', 'Math', 'JSON', 'Array', 'Object',
+                'String', 'Number', 'Boolean', 'Promise', 'Map', 'Set', 'WeakMap',
+                'WeakSet', 'Symbol', 'RegExp', 'Date', 'Error', 'TypeError', 'RangeError',
+                'fetch', 'setTimeout', 'setInterval', 'clearTimeout', 'clearInterval',
+                'Infinity', 'NaN', 'globalThis'
+            ];
+
+            // Quick top-level shortcuts (typed without a leading "object.")
+            const SNIPPETS = [
+                { label: 'log', insertText: 'console.log()', kind: 'fn' },
+                { label: 'error', insertText: 'console.error()', kind: 'fn' },
+                { label: 'warn', insertText: 'console.warn()', kind: 'fn' },
+                { label: 'stringify', insertText: 'JSON.stringify()', kind: 'fn' },
+                { label: 'parse', insertText: 'JSON.parse()', kind: 'fn' }
+            ];
+
+            // Dot-triggered member completion for common built-ins
+            const MEMBERS = {
+                console: ['log()', 'error()', 'warn()', 'info()', 'table()', 'group()', 'groupEnd()', 'time()', 'timeEnd()', 'assert()', 'trace()', 'count()', 'clear()'],
+                Math: ['floor()', 'ceil()', 'round()', 'trunc()', 'random()', 'max()', 'min()', 'abs()', 'pow()', 'sqrt()', 'PI', 'E'],
+                JSON: ['stringify()', 'parse()'],
+                Object: ['keys()', 'values()', 'entries()', 'assign()', 'freeze()', 'create()', 'getPrototypeOf()', 'fromEntries()'],
+                Array: ['isArray()', 'from()', 'of()'],
+                String: ['fromCharCode()'],
+                Number: ['isInteger()', 'isFinite()', 'parseFloat()', 'parseInt()'],
+                Promise: ['all()', 'race()', 'resolve()', 'reject()', 'allSettled()'],
+                document: ['querySelector()', 'querySelectorAll()', 'getElementById()', 'createElement()', 'addEventListener()'],
+                window: ['addEventListener()', 'setTimeout()', 'setInterval()', 'alert()', 'confirm()', 'prompt()']
+            };
+
+            function memberEntry(raw) {
+                const isFn = raw.endsWith('()');
+                return { label: raw, insertText: raw, kind: isFn ? 'fn' : 'prop' };
+            }
+
+            // ── fetch() Response detection ──────────────────────────────
+            // The Fetch API's Response object doesn't have a fixed global
+            // name (people call it `res`, `response`, `resp`, etc.), so it
+            // can't live in the static MEMBERS map above. Instead, scan the
+            // buffer for the shapes people actually write and remember
+            // which identifiers are standing in for a Response.
+            const RESPONSE_MEMBERS = [
+                'json()', 'text()', 'blob()', 'arrayBuffer()', 'formData()', 'clone()',
+                'ok', 'status', 'statusText', 'headers', 'url', 'redirected', 'type', 'body', 'bodyUsed'
+            ];
+
+            // Conventional names people use for a fetch Response even before
+            const COMMON_RESPONSE_NAMES = ['res', 'response', 'resp', 'apiRes', 'apiResponse', 'fetchRes', 'fetchResponse', 'httpRes', 'httpResponse'];
+
+            function detectResponseVariables() {
+                const src = codeInput.value;
+                const found = new Set();
+
+                // const/let/var res = await fetch(...)
+                const assignRe = /\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*await\s+fetch\s*\(/g;
+                let m;
+                while ((m = assignRe.exec(src))) found.add(m[1]);
+
+                // fetch(...).then(res => ...) / fetch(...).then(function (res) { ... })
+                const thenRe = /fetch\s*\([^;]*?\)\s*\.then\s*\(\s*(?:async\s*)?(?:function\s*\w*\s*)?\(?\s*([A-Za-z_$][\w$]*)\s*\)?\s*(?:=>|\{)/g;
+                while ((m = thenRe.exec(src))) found.add(m[1]);
+
+                // Conventional names, if they're declared anywhere as a variable or parameter
+                COMMON_RESPONSE_NAMES.forEach((name) => {
+                    if (new RegExp('\\b' + name + '\\b').test(src)) found.add(name);
+                });
+
+                return found;
+            }
+
+            // ── Popup element ────────────────────────────────────────────
+            const popupEl = document.createElement('div');
+            popupEl.className = 'jolt-ac-popup';
+            editorWrap.appendChild(popupEl);
+
+            let currentSuggestions = [];
+            let currentCtx = null;
+            let activeIndex = 0;
+
+            function kindGlyph(kind) {
+                if (kind === 'kw') return 'K';
+                if (kind === 'fn') return 'ƒ';
+                if (kind === 'prop') return 'P';
+                return 'V';
+            }
+
+            function closePopup() {
+                popupEl.classList.remove('show');
+                popupEl.innerHTML = '';
+                currentSuggestions = [];
+                currentCtx = null;
+                activeIndex = 0;
+            }
+
+            function renderPopup() {
+                popupEl.innerHTML = '';
+                currentSuggestions.forEach((s, i) => {
+                    const item = document.createElement('div');
+                    item.className = 'jolt-ac-item' + (i === activeIndex ? ' active' : '');
+
+                    const kindEl = document.createElement('span');
+                    kindEl.className = 'jolt-ac-kind ' + s.kind;
+                    kindEl.textContent = kindGlyph(s.kind);
+
+                    const labelEl = document.createElement('span');
+                    labelEl.className = 'jolt-ac-label';
+                    labelEl.textContent = s.label;
+
+                    item.appendChild(kindEl);
+                    item.appendChild(labelEl);
+
+                    if (s.insertText && s.insertText !== s.label) {
+                        const detailEl = document.createElement('span');
+                        detailEl.className = 'jolt-ac-detail';
+                        detailEl.textContent = s.insertText;
+                        item.appendChild(detailEl);
+                    }
+
+                    // preventDefault on mousedown so the textarea never blurs
+                    item.addEventListener('mousedown', (e) => {
+                        e.preventDefault();
+                        activeIndex = i;
+                        acceptSuggestion();
+                    });
+
+                    popupEl.appendChild(item);
+                });
+            }
+
+            // ── Caret pixel position (mirror-div technique) ────────────
+            let mirrorDiv = null;
+            const MIRRORED_PROPS = [
+                'boxSizing', 'width', 'borderTopWidth', 'borderRightWidth', 'borderBottomWidth',
+                'borderLeftWidth', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft',
+                'fontStyle', 'fontVariant', 'fontWeight', 'fontSize', 'lineHeight', 'fontFamily',
+                'letterSpacing', 'wordSpacing', 'tabSize', 'whiteSpace'
+            ];
+
+            function ensureMirror() {
+                if (mirrorDiv) return mirrorDiv;
+                mirrorDiv = document.createElement('div');
+                mirrorDiv.style.position = 'absolute';
+                mirrorDiv.style.visibility = 'hidden';
+                mirrorDiv.style.top = '0';
+                mirrorDiv.style.left = '-9999px';
+                mirrorDiv.style.whiteSpace = 'pre';
+                mirrorDiv.style.wordWrap = 'normal';
+                document.body.appendChild(mirrorDiv);
+                return mirrorDiv;
+            }
+
+            function getCaretPixelPosition(textarea) {
+                const div = ensureMirror();
+                const computed = window.getComputedStyle(textarea);
+                MIRRORED_PROPS.forEach((prop) => { div.style[prop] = computed[prop]; });
+
+                const caret = textarea.selectionStart;
+                div.textContent = textarea.value.substring(0, caret);
+
+                const marker = document.createElement('span');
+                marker.textContent = '\u200b';
+                div.appendChild(marker);
+
+                const lineHeight = parseFloat(computed.lineHeight) || (parseFloat(computed.fontSize) * 1.2);
+
+                return {
+                    top: marker.offsetTop - textarea.scrollTop + lineHeight,
+                    left: marker.offsetLeft - textarea.scrollLeft
+                };
+            }
+
+            function positionPopup() {
+                const pos = getCaretPixelPosition(codeInput);
+                popupEl.style.left = Math.max(4, pos.left) + 'px';
+                popupEl.style.top = pos.top + 'px';
+
+                requestAnimationFrame(() => {
+                    const wrapRect = editorWrap.getBoundingClientRect();
+                    const popRect = popupEl.getBoundingClientRect();
+                    if (popRect.right > wrapRect.right) {
+                        popupEl.style.left = Math.max(4, parseFloat(popupEl.style.left) - (popRect.right - wrapRect.right)) + 'px';
+                    }
+                    if (popRect.bottom > wrapRect.bottom) {
+                        const flippedTop = pos.top - popRect.height - 24;
+                        popupEl.style.top = Math.max(4, flippedTop) + 'px';
+                    }
+                });
+            }
+
+            // ── Word/member context detection ───────────────────────────
+            function getPrefixContext() {
+                const value = codeInput.value;
+                const caret = codeInput.selectionStart;
+                const before = value.slice(0, caret);
+
+                const memberMatch = /([A-Za-z_$][A-Za-z0-9_$]*)\.([A-Za-z_$]*)$/.exec(before);
+                if (memberMatch) {
+                    return {
+                        type: 'member',
+                        objectName: memberMatch[1],
+                        prefix: memberMatch[2],
+                        start: caret - memberMatch[2].length
+                    };
+                }
+
+                const wordMatch = /[A-Za-z_$][A-Za-z0-9_$]*$/.exec(before);
+                if (wordMatch) {
+                    return { type: 'word', prefix: wordMatch[0], start: caret - wordMatch[0].length };
+                }
+
+                return null;
+            }
+
+            function collectIdentifiers() {
+                const found = new Set();
+                const matches = codeInput.value.match(/[A-Za-z_$][A-Za-z0-9_$]*/g) || [];
+                matches.forEach((id) => { if (id.length >= 2) found.add(id); });
+                return found;
+            }
+
+            function buildSuggestions(ctx) {
+                if (ctx.type === 'member') {
+                    let members = MEMBERS[ctx.objectName];
+
+                    if (!members && detectResponseVariables().has(ctx.objectName)) {
+                        members = RESPONSE_MEMBERS;
+                    }
+
+                    if (!members) return [];
+                    return members
+                        .map(memberEntry)
+                        .filter((m) => m.label.startsWith(ctx.prefix))
+                        .slice(0, 8);
+                }
+
+                if (ctx.type === 'word') {
+                    if (!ctx.prefix.length) return [];
+
+                    const pool = new Map();
+                    KEYWORDS.forEach((k) => pool.set(k, { label: k, insertText: k, kind: 'kw' }));
+                    GLOBALS.forEach((g) => { if (!pool.has(g)) pool.set(g, { label: g, insertText: g, kind: 'var' }); });
+                    SNIPPETS.forEach((s) => { if (!pool.has(s.label)) pool.set(s.label, s); });
+                    collectIdentifiers().forEach((id) => {
+                        if (!pool.has(id)) pool.set(id, { label: id, insertText: id, kind: 'var' });
+                    });
+
+                    const all = Array.from(pool.values());
+                    let matches = all.filter((it) => it.label.startsWith(ctx.prefix));
+
+                    if (!matches.length) {
+                        const lower = ctx.prefix.toLowerCase();
+                        matches = all.filter((it) => it.label.toLowerCase().startsWith(lower));
+                    }
+
+                    matches.sort((a, b) => a.label.length - b.label.length || a.label.localeCompare(b.label));
+                    return matches.slice(0, 8);
+                }
+
+                return [];
+            }
+
+            function refreshSuggestions() {
+                const ctx = getPrefixContext();
+                if (!ctx) { closePopup(); return; }
+
+                const suggestions = buildSuggestions(ctx);
+                if (!suggestions.length) { closePopup(); return; }
+
+                currentCtx = ctx;
+                currentSuggestions = suggestions;
+                activeIndex = 0;
+                renderPopup();
+                positionPopup();
+                popupEl.classList.add('show');
+            }
+
+            function acceptSuggestion() {
+                if (!currentCtx || !currentSuggestions.length) return;
+                const suggestion = currentSuggestions[activeIndex];
+
+                const value = codeInput.value;
+                const caret = codeInput.selectionStart;
+                const before = value.slice(0, currentCtx.start);
+                const after = value.slice(caret);
+                const insertText = suggestion.insertText;
+
+                codeInput.value = before + insertText + after;
+
+                let newCaret = before.length + insertText.length;
+                if (insertText.endsWith('()')) newCaret -= 1; // land the caret inside the parens
+                codeInput.selectionStart = codeInput.selectionEnd = newCaret;
+
+                // Re-use the editor's own highlight/scroll sync pipeline
+                codeInput.dispatchEvent(new Event('input', { bubbles: true }));
+                closePopup();
+                codeInput.focus();
+            }
+
+            // ── Wiring (all additive — no existing listeners are touched) ──
+            codeInput.addEventListener('input', refreshSuggestions);
+            codeInput.addEventListener('click', closePopup);
+            codeInput.addEventListener('blur', closePopup);
+            codeInput.addEventListener('scroll', () => {
+                if (popupEl.classList.contains('show')) positionPopup();
+            });
+            codeInput.addEventListener('keyup', (e) => {
+                if (['ArrowLeft', 'ArrowRight', 'Home', 'End', 'PageUp', 'PageDown'].includes(e.key)) {
+                    closePopup();
+                }
+            });
+            window.addEventListener('resize', () => {
+                if (popupEl.classList.contains('show')) positionPopup();
+            });
+
+            // Capture phase on document so this runs *before* the editor's own
+            // Tab-indent handler and the Ctrl/Cmd+Enter run-code handler, but
+            // only ever intercepts keys while the suggestion popup is open.
+            document.addEventListener('keydown', (e) => {
+                if (e.target !== codeInput) return;
+                if (!popupEl.classList.contains('show') || !currentSuggestions.length) return;
+
+                switch (e.key) {
+                    case 'ArrowDown':
+                        e.preventDefault();
+                        e.stopPropagation();
+                        activeIndex = (activeIndex + 1) % currentSuggestions.length;
+                        renderPopup();
+                        break;
+                    case 'ArrowUp':
+                        e.preventDefault();
+                        e.stopPropagation();
+                        activeIndex = (activeIndex - 1 + currentSuggestions.length) % currentSuggestions.length;
+                        renderPopup();
+                        break;
+                    case 'Enter':
+                    case 'Tab':
+                        e.preventDefault();
+                        e.stopPropagation();
+                        acceptSuggestion();
+                        break;
+                    case 'Escape':
+                        e.preventDefault();
+                        e.stopPropagation();
+                        closePopup();
+                        break;
+                    default:
+                        break;
+                }
+            }, true);
         })();
     </script>
 </body>
