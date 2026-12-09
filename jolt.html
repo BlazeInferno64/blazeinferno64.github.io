@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="keywords"
         content="Jolt, BlazeInferno64, online code editor, JavaScript editor, browser-based code editor, free code editor, minimalistic code editor, fast code editor">
-    <meta name="description" content="Jolt is a fast and minimalistic online code editor for JavaScript">
+    <meta name="description" content=" Jolt is a fast and minimalistic online code editor for JavaScript">
     <title>Jolt - The fast minimalistic code editor | Made by BlazeInferno64 | Free online browser-based code editor for
         JavaScript, TypeScript & JSON now directly in your browser!</title>
     <link rel="icon" href="./public/img/jolt.png" type="image/x-icon">
@@ -1636,7 +1636,7 @@
         </p>
 
         <p id="visitor-count-display" class="system-badge"
-            title="Total pageviews recorded by GoatCounter">
+            title="Total visits recorded by the visitor counter">
             <i class="fa-solid fa-eye" style="color: #ffd166;"></i>
             <span>Visits: <span id="visitor-count" class="badge-value">Loading…</span></span>
         </p>
@@ -3112,38 +3112,35 @@
         (() => {
             const countElement = document.getElementById('visitor-count');
             const countDisplay = document.getElementById('visitor-count-display');
-            const endpoint = 'https://blazeinferno64.goatcounter.com/counter/TOTAL.json';
+            const endpoint = 'https://counter-api-kappa.vercel.app/api/count';
 
             if (!/^https?:$/.test(window.location.protocol)) {
                 countElement.textContent = 'Deploy to view';
-                countDisplay.title = 'GoatCounter only tracks deployed web pages.';
+                countDisplay.title = 'Unavailable';
                 return;
             }
-
-            const tracker = document.createElement('script');
-            tracker.dataset.goatcounter = 'https://blazeinferno64.goatcounter.com/count';
-            tracker.src = 'https://gc.zgo.at/count.js';
-            tracker.async = true;
-            document.head.appendChild(tracker);
 
             fetch(endpoint, { headers: { Accept: 'application/json' } })
                 .then((response) => {
                     if (!response.ok) {
-                        throw new Error(`GoatCounter returned HTTP ${response.status}`);
+                        throw new Error(`Visitor counter returned HTTP ${response.status}`);
                     }
                     return response.json();
                 })
                 .then((data) => {
-                    if (typeof data.count !== 'string' && typeof data.count !== 'number') {
-                        throw new Error('GoatCounter returned an invalid total count.');
+                    const count = data?.data?.data?.up_count;
+                    if (data?.status !== 'success' || !Number.isFinite(count)) {
+                        throw new Error('Visitor counter returned an invalid total count.');
                     }
-                    countElement.textContent = String(data.count);
+                    countElement.textContent = count >= 1_000_000
+                        ? `${Math.floor(count / 1_000_000)}M+`
+                        : count >= 1_000
+                            ? `${Math.floor(count / 1_000)}K+`
+                            : String(count);
                 })
                 .catch((error) => {
                     countElement.textContent = 'Unavailable';
-                    countDisplay.title = error.message.includes('HTTP 403') || error instanceof TypeError
-                        ? "GoatCounter denied the public counter request. Enable 'Allow adding visitor counts on your website' in GoatCounter site settings, then reload."
-                        : 'GoatCounter could not provide the total count. Check that the public visitor counter is enabled in GoatCounter site settings.';
+                    countDisplay.title = `Could not load the visitor count. Ensure the API allows CORS for this site. ${error.message}`;
                 });
         })();
     </script>
