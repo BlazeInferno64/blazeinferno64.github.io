@@ -12,6 +12,7 @@
     <link rel="icon" href="./public/img/jolt.png" type="image/x-icon">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
         crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link href="https://db.onlinewebfonts.com/c/29dfb52229f31ac63624043cf19e8c11?family=NType+82" rel="stylesheet">
     <link rel="stylesheet" href="https://fonts.cdnfonts.com/css/geist-mono" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" />
 
@@ -972,6 +973,536 @@
             }
         }
     </style>
+    <style>
+        .editor-header {
+            position: relative;
+            z-index: 20;
+        }
+
+        #scripts-menu-btn[aria-expanded="true"] {
+            background-color: #232731;
+            color: #e2e8f0;
+        }
+
+        .header-menu-btn {
+            width: 44px;
+            height: 44px;
+            padding: 0;
+            border-radius: 50%;
+        }
+
+        .hamburger-icon {
+            position: relative;
+            width: 20px;
+            height: 16px;
+            display: inline-block;
+        }
+
+        .hamburger-icon span {
+            position: absolute;
+            left: 1px;
+            width: 18px;
+            height: 2px;
+            border-radius: 2px;
+            background: currentColor;
+            transition:
+                top 220ms cubic-bezier(0.2, 0, 0, 1),
+                transform 220ms cubic-bezier(0.2, 0, 0, 1),
+                opacity 140ms ease;
+        }
+
+        .hamburger-icon span:nth-child(1) {
+            top: 2px;
+        }
+
+        .hamburger-icon span:nth-child(2) {
+            top: 7px;
+        }
+
+        .hamburger-icon span:nth-child(3) {
+            top: 12px;
+        }
+
+        #scripts-menu-btn[aria-expanded="true"] .hamburger-icon span:nth-child(1) {
+            top: 7px;
+            transform: rotate(45deg);
+        }
+
+        #scripts-menu-btn[aria-expanded="true"] .hamburger-icon span:nth-child(2) {
+            opacity: 0;
+            transform: scaleX(0.4);
+        }
+
+        #scripts-menu-btn[aria-expanded="true"] .hamburger-icon span:nth-child(3) {
+            top: 7px;
+            transform: rotate(-45deg);
+        }
+
+        @media (max-width: 480px) {
+            .header-menu-btn {
+                width: 42px;
+                height: 42px;
+            }
+
+            .hamburger-icon {
+                transform: scale(0.95);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .hamburger-icon span {
+                transition-duration: 0.01ms;
+            }
+        }
+
+        .header-dropdown-menu {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 12px;
+            z-index: 30;
+            width: 232px;
+            padding: 6px;
+            display: grid;
+            gap: 2px;
+            background: #1d1f27;
+            border: 1px solid #343744;
+            border-radius: 12px;
+            box-shadow: 0 16px 38px rgba(0, 0, 0, 0.48);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-6px) scale(0.98);
+            transform-origin: top right;
+            transition:
+                opacity 150ms ease,
+                transform 150ms ease,
+                visibility 0s linear 150ms;
+        }
+
+        .header-dropdown-menu.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0) scale(1);
+            transition:
+                opacity 150ms ease,
+                transform 150ms ease,
+                visibility 0s;
+        }
+
+        .header-dropdown-menu button,
+        .header-dropdown-menu .jolt-menu-action {
+            width: 100%;
+            min-height: 42px;
+            padding: 0 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border: 0;
+            border-radius: 8px;
+            background: transparent;
+            color: #d7d9e2;
+            font: 500 13px 'Inter', sans-serif;
+            text-align: left;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .header-dropdown-menu button:hover,
+        .header-dropdown-menu .jolt-menu-action:hover,
+        .header-dropdown-menu button:focus-visible,
+        .header-dropdown-menu .jolt-menu-action:focus-visible {
+            background: #2a2d37;
+            color: #ffffff;
+            outline: none;
+        }
+
+        .header-dropdown-menu i {
+            width: 17px;
+            color: #9da4b8;
+            text-align: center;
+        }
+
+        .header-dropdown-menu .jolt-menu-action {
+            position: relative;
+            overflow: hidden;
+            isolation: isolate;
+        }
+
+        .header-dropdown-menu .jolt-menu-action > :not(.jolt-directional-ripple) {
+            position: relative;
+            z-index: 1;
+        }
+
+        .network-modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 10001;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(7, 8, 10, 0.72);
+            backdrop-filter: blur(5px);
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 180ms ease, visibility 0s linear 180ms;
+        }
+
+        .network-modal-overlay.show {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+            transition: opacity 180ms ease, visibility 0s;
+        }
+
+        .network-modal {
+            width: min(680px, 100%);
+            max-height: min(78vh, 720px);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: #191b22;
+            border: 1px solid #343744;
+            border-radius: 16px;
+            box-shadow: 0 24px 70px rgba(0, 0, 0, 0.6);
+            transform: translateY(8px) scale(0.99);
+            transition: transform 180ms ease;
+        }
+
+        .network-modal-overlay.show .network-modal {
+            transform: translateY(0) scale(1);
+        }
+
+        .network-modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 18px 20px;
+            border-bottom: 1px solid #2d303a;
+        }
+
+        .network-modal-heading {
+            min-width: 0;
+        }
+
+        .network-modal-title {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            color: #edf0f7;
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .network-modal-title i {
+            color: #04d671;
+        }
+
+        .network-modal-subtitle {
+            margin-top: 5px;
+            color: #858c9e;
+            font-size: 11.5px;
+            line-height: 1.5;
+        }
+
+        .network-modal-close {
+            width: 36px;
+            height: 36px;
+            min-height: 36px;
+            flex: 0 0 auto;
+            justify-content: center;
+            padding: 0;
+            border-radius: 50%;
+            background: transparent;
+            color: #a4aabd;
+        }
+
+        .network-modal-close:hover {
+            background: #2c2f39;
+            color: #ffffff;
+        }
+
+        .network-modal-body {
+            min-height: 160px;
+            padding: 14px;
+            overflow: auto;
+        }
+
+        .network-request-count {
+            margin: 0 4px 10px;
+            color: #979eaf;
+            font-size: 11.5px;
+        }
+
+        .network-empty-state {
+            min-height: 190px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 24px;
+            color: #a7adbc;
+            text-align: center;
+        }
+
+        .network-empty-state i {
+            color: #697184;
+            font-size: 27px;
+        }
+
+        .network-empty-state p {
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .network-request-list {
+            display: grid;
+            gap: 8px;
+        }
+
+        .network-request {
+            min-width: 0;
+            padding: 12px 13px;
+            background: #20232b;
+            border: 1px solid #30333e;
+            border-radius: 10px;
+        }
+
+        .network-request-top {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .network-request-method {
+            flex: 0 0 auto;
+            color: #b6a2ff;
+            font: 700 10px 'Geist Mono', ui-monospace, monospace;
+            letter-spacing: 0.04em;
+        }
+
+        .network-request-url {
+            min-width: 0;
+            flex: 1 1 auto;
+            overflow: hidden;
+            color: #e2e5ed;
+            font: 12px 'Geist Mono', ui-monospace, monospace;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .network-request-status {
+            flex: 0 0 auto;
+            padding: 3px 7px;
+            border-radius: 999px;
+            background: rgba(4, 214, 113, 0.12);
+            color: #55e69a;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .network-request-status.failed {
+            background: rgba(255, 85, 101, 0.13);
+            color: #ff8994;
+        }
+
+        .network-request-meta {
+            margin-top: 7px;
+            color: #858c9e;
+            font-size: 10.5px;
+        }
+
+        @media (max-width: 480px) {
+            .header-dropdown-menu {
+                right: 8px;
+                width: min(232px, calc(100vw - 32px));
+            }
+
+            .network-modal-overlay {
+                padding: 12px;
+            }
+
+            .network-modal {
+                max-height: 84vh;
+                border-radius: 14px;
+            }
+
+            .network-modal-header {
+                padding: 15px 16px;
+            }
+
+            .network-modal-body {
+                padding: 10px;
+            }
+
+            .network-request {
+                padding: 10px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .header-dropdown-menu,
+            .network-modal-overlay,
+            .network-modal {
+                transition-duration: 0.01ms;
+            }
+        }
+    </style>
+    <style>
+        body {
+            font-family: "NType 82", 'Inter', sans-serif;
+        }
+
+        button {
+            font-family: "NType 82", 'Inter', sans-serif;
+        }
+
+        body,
+        button,
+        .footer,
+        .toast-gateway,
+        .modal-box,
+        .network-modal,
+        .header-dropdown-menu {
+            letter-spacing: 0.02em;
+        }
+
+        .lang-badge,
+        .drop-hint,
+        .header-dropdown-menu button,
+        .header-dropdown-menu .jolt-menu-action {
+            font-family: "NType 82", 'Inter', sans-serif;
+        }
+
+        .lang-badge {
+            color: #ffd166;
+            border-bottom-color: #ffd166;
+            font-size: 13px;
+        }
+
+        .lang-badge i {
+            color: #ffd166;
+        }
+
+        .editor-textarea,
+        .editor-highlight,
+        .console,
+        .modal-input,
+        .network-request-method,
+        .network-request-url {
+            letter-spacing: normal;
+        }
+
+        .actions-bar button {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .actions-bar button span {
+            font-size: 15px;
+            line-height: 1.35;
+        }
+
+        .header-dropdown-menu button,
+        .header-dropdown-menu .jolt-menu-action {
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .footer p {
+            color: #cbc6d2;
+            font-size: 14px;
+            font-weight: 500;
+            line-height: 1.55;
+        }
+
+        .toast-btn {
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .network-modal-subtitle,
+        .network-request-count {
+            font-size: 13px;
+            line-height: 1.55;
+        }
+
+        .network-empty-state p {
+            font-size: 15px;
+            line-height: 1.65;
+        }
+
+        .network-request-meta {
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 380px) {
+            .actions-bar button span {
+                font-size: 13px;
+            }
+
+            .footer p {
+                font-size: 13px;
+            }
+        }
+    </style>
+    <style>
+        .jolt-directional-ripple-button {
+            position: relative;
+            overflow: hidden;
+            isolation: isolate;
+        }
+
+        .jolt-directional-ripple-button > :not(.jolt-directional-ripple) {
+            position: relative;
+            z-index: 1;
+        }
+
+        .jolt-directional-ripple {
+            position: absolute;
+            z-index: 0;
+            left: var(--ripple-x);
+            top: var(--ripple-y);
+            width: var(--ripple-size);
+            height: var(--ripple-size);
+            border-radius: 50%;
+            background: currentColor;
+            opacity: 0;
+            pointer-events: none;
+            transform: translate(-50%, -50%) scale(0);
+            will-change: transform, opacity;
+            animation: jolt-directional-ripple 600ms cubic-bezier(0.2, 0, 0, 1);
+        }
+
+        @keyframes jolt-directional-ripple {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0);
+            }
+
+            12% {
+                opacity: 0.14;
+            }
+
+            72% {
+                opacity: 0.1;
+            }
+
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(1);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .jolt-directional-ripple {
+                    animation-duration: 240ms;
+            }
+        }
+    </style>
 </head>
 
 <body>
@@ -980,10 +1511,28 @@
             <div class="lang-badge">
                 <i class="fab fa-js-square"></i> JavaScript
             </div>
-            <button id="scripts-menu-btn" class="header-menu-btn" title="External Scripts"
-                aria-label="External Scripts">
-                <i class="fa-solid fa-ellipsis-vertical"></i>
+            <button id="scripts-menu-btn" class="header-menu-btn" title="Open menu"
+                aria-label="Open menu" aria-haspopup="menu" aria-expanded="false"
+                aria-controls="header-dropdown-menu">
+                <span class="hamburger-icon" aria-hidden="true">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </span>
             </button>
+            <div id="header-dropdown-menu" class="header-dropdown-menu" role="menu" aria-hidden="true">
+                <button id="menu-external-scripts" type="button" role="menuitem">
+                    <i class="fa-solid fa-code"></i><span>External scripts</span>
+                </button>
+                <button id="menu-network-requests" type="button" role="menuitem">
+                    <i class="fa-solid fa-network-wired"></i><span>Network requests</span>
+                </button>
+                <a class="jolt-menu-action" role="menuitem"
+                    href="https://github.com/BlazeInferno64/blazeinferno64.github.io/blob/main/jolt.html"
+                    target="_blank" rel="noopener noreferrer">
+                    <i class="fa-brands fa-github"></i><span>GitHub</span>
+                </a>
+            </div>
         </div>
 
         <div class="editor-wrap">
@@ -1057,6 +1606,23 @@
         </div>
     </div>
 
+    <div id="network-modal-overlay" class="network-modal-overlay">
+        <section class="network-modal" role="dialog" aria-modal="true" aria-labelledby="network-modal-title">
+            <header class="network-modal-header">
+                <div class="network-modal-heading">
+                    <h2 id="network-modal-title" class="network-modal-title">
+                        <i class="fa-solid fa-network-wired"></i> Network requests
+                    </h2>
+                    <p class="network-modal-subtitle">Fetch and XMLHttpRequest activity from this page, including code you run.</p>
+                </div>
+                <button id="network-modal-close" class="network-modal-close" type="button" aria-label="Close network requests">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </header>
+            <div id="network-request-list" class="network-modal-body" aria-live="polite"></div>
+        </section>
+    </div>
+
     <!--Footer design-->
 
     <div class="footer">
@@ -1067,6 +1633,12 @@
 
         <p>
             All rights reserved.
+        </p>
+
+        <p id="visitor-count-display" class="system-badge"
+            title="Total pageviews recorded by GoatCounter">
+            <i class="fa-solid fa-eye" style="color: #ffd166;"></i>
+            <span>Visits: <span id="visitor-count" class="badge-value">Loading…</span></span>
         </p>
 
         <!-- Runtime info: browser engine + OS, filled in via platformify.js -->
@@ -1089,6 +1661,256 @@
     <script src="https://cdn.jsdelivr.net/gh/BlazeInferno64/platformify.js@main/platformify.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/acorn/8.11.3/acorn.min.js"></script>
 
+    <script>
+        (() => {
+            const requests = [];
+            const maxStoredRequests = 100;
+            let totalRequests = 0;
+
+            function recordRequest(request) {
+                totalRequests += 1;
+                requests.push({ ...request, id: totalRequests, timestamp: new Date().toISOString() });
+                if (requests.length > maxStoredRequests) requests.shift();
+
+                document.dispatchEvent(new CustomEvent('jolt-network-request'));
+            }
+
+            function getRequestUrl(input) {
+                if (typeof input === 'string') return input;
+                if (input instanceof URL) return input.href;
+                if (typeof Request !== 'undefined' && input instanceof Request) return input.url;
+                return String(input);
+            }
+
+            if (typeof window.fetch === 'function') {
+                const originalFetch = window.fetch;
+                window.fetch = function (...args) {
+                    const input = args[0];
+                    const init = args[1] || {};
+                    const requestMethod = typeof Request !== 'undefined' && input instanceof Request
+                        ? input.method
+                        : 'GET';
+                    const method = String(init.method || requestMethod).toUpperCase();
+                    const url = getRequestUrl(input);
+                    const startedAt = performance.now();
+
+                    return originalFetch.apply(this, args).then((response) => {
+                        recordRequest({
+                            transport: 'Fetch',
+                            method,
+                            url: response.url || url,
+                            status: response.status,
+                            duration: Math.round(performance.now() - startedAt),
+                            failed: !response.ok
+                        });
+                        return response;
+                    }, (error) => {
+                        recordRequest({
+                            transport: 'Fetch',
+                            method,
+                            url,
+                            status: 'Failed',
+                            duration: Math.round(performance.now() - startedAt),
+                            failed: true,
+                            error: error && error.message ? error.message : 'Network request failed'
+                        });
+                        throw error;
+                    });
+                };
+            }
+
+            if (typeof XMLHttpRequest !== 'undefined') {
+                const xhrMetadata = new WeakMap();
+                const originalOpen = XMLHttpRequest.prototype.open;
+                const originalSend = XMLHttpRequest.prototype.send;
+
+                XMLHttpRequest.prototype.open = function (method, url, ...args) {
+                    xhrMetadata.set(this, { method: String(method).toUpperCase(), url: String(url) });
+                    return originalOpen.call(this, method, url, ...args);
+                };
+
+                XMLHttpRequest.prototype.send = function (...args) {
+                    const xhr = this;
+                    const metadata = xhrMetadata.get(xhr) || { method: 'GET', url: '' };
+                    const startedAt = performance.now();
+                    const onLoadEnd = () => {
+                        let status = 'Failed';
+                        let responseUrl = metadata.url;
+                        try {
+                            if (xhr.status) status = xhr.status;
+                            if (xhr.responseURL) responseUrl = xhr.responseURL;
+                        } catch {
+                            // A browser may restrict access to status for a failed request.
+                        }
+
+                        recordRequest({
+                            transport: 'XHR',
+                            method: metadata.method,
+                            url: responseUrl,
+                            status,
+                            duration: Math.round(performance.now() - startedAt),
+                            failed: status === 'Failed' || status === 0 || status >= 400
+                        });
+                    };
+
+                    xhr.addEventListener('loadend', onLoadEnd, { once: true });
+                    try {
+                        return originalSend.apply(xhr, args);
+                    } catch (error) {
+                        xhr.removeEventListener('loadend', onLoadEnd);
+                        throw error;
+                    }
+                };
+            }
+
+            window.__joltNetworkMonitor = Object.freeze({
+                getRequests: () => requests.slice(),
+                getTotal: () => totalRequests
+            });
+        })();
+    </script>
+    <script>
+            (() => {
+                const menuButton = document.getElementById('scripts-menu-btn');
+                const menu = document.getElementById('header-dropdown-menu');
+                const networkButton = document.getElementById('menu-network-requests');
+                const networkOverlay = document.getElementById('network-modal-overlay');
+                const networkCloseButton = document.getElementById('network-modal-close');
+                const requestList = document.getElementById('network-request-list');
+
+                function setMenuOpen(isOpen, restoreFocus = false) {
+                    menu.classList.toggle('show', isOpen);
+                    menuButton.setAttribute('aria-expanded', String(isOpen));
+                    menu.setAttribute('aria-hidden', String(!isOpen));
+                    if (!isOpen && restoreFocus) menuButton.focus();
+                }
+
+                function closeNetworkModal() {
+                    networkOverlay.classList.remove('show');
+                    setMenuOpen(false, true);
+                }
+
+                function appendText(parent, tagName, className, text) {
+                    const element = document.createElement(tagName);
+                    element.className = className;
+                    element.textContent = text;
+                    parent.appendChild(element);
+                    return element;
+                }
+
+                function renderRequests() {
+                    const monitor = window.__joltNetworkMonitor;
+                    const requests = monitor.getRequests().reverse();
+                    const total = monitor.getTotal();
+                    requestList.replaceChildren();
+
+                    if (total === 0) {
+                        const empty = document.createElement('div');
+                        empty.className = 'network-empty-state';
+                        empty.innerHTML = '<i class="fa-solid fa-wifi"></i>';
+                        appendText(empty, 'p', '', "Nope! Jolt didn't detect any network requests!");
+                        requestList.appendChild(empty);
+                        return;
+                    }
+
+                    appendText(
+                        requestList,
+                        'p',
+                        'network-request-count',
+                        total === 1 ? '1 request captured' : `${total} requests captured`
+                    );
+
+                    const list = document.createElement('div');
+                    list.className = 'network-request-list';
+                    requests.forEach((request) => {
+                        const card = document.createElement('article');
+                        card.className = 'network-request';
+                        const top = document.createElement('div');
+                        top.className = 'network-request-top';
+                        appendText(top, 'span', 'network-request-method', request.method);
+                        const url = appendText(top, 'span', 'network-request-url', request.url);
+                        url.title = request.url;
+                        const status = appendText(top, 'span', 'network-request-status', String(request.status));
+                        if (request.failed) status.classList.add('failed');
+                        card.appendChild(top);
+
+                        const timestamp = new Date(request.timestamp).toLocaleTimeString();
+                        const details = `${request.transport} · ${request.duration} ms · ${timestamp}`;
+                        appendText(card, 'p', 'network-request-meta', request.error
+                            ? `${details} · ${request.error}`
+                            : details);
+                        list.appendChild(card);
+                    });
+                    requestList.appendChild(list);
+
+                    if (total > requests.length) {
+                        appendText(
+                            requestList,
+                            'p',
+                            'network-request-count',
+                            `Showing the latest ${requests.length} requests.`
+                        );
+                    }
+                }
+
+                menuButton.addEventListener('click', () => {
+                    setMenuOpen(menuButton.getAttribute('aria-expanded') !== 'true');
+                });
+
+                networkButton.addEventListener('click', () => {
+                    setMenuOpen(false);
+                    renderRequests();
+                    networkOverlay.classList.add('show');
+                    networkCloseButton.focus();
+                });
+
+                networkCloseButton.addEventListener('click', closeNetworkModal);
+                networkOverlay.addEventListener('click', (event) => {
+                    if (event.target === networkOverlay) closeNetworkModal();
+                });
+
+                menu.addEventListener('click', (event) => {
+                    if (event.target.closest('[role="menuitem"]')) setMenuOpen(false);
+                });
+
+                document.addEventListener('click', (event) => {
+                    if (menuButton.getAttribute('aria-expanded') !== 'true') return;
+                    if (!menu.contains(event.target) && !menuButton.contains(event.target)) setMenuOpen(false);
+                });
+
+                document.addEventListener('keydown', (event) => {
+                    if (event.key === 'Escape') {
+                        if (networkOverlay.classList.contains('show')) {
+                            closeNetworkModal();
+                        } else if (menuButton.getAttribute('aria-expanded') === 'true') {
+                            setMenuOpen(false, true);
+                        }
+                        return;
+                    }
+
+                    if (event.key === 'ArrowDown' && event.target === menuButton) {
+                        event.preventDefault();
+                        setMenuOpen(true);
+                        menu.querySelector('[role="menuitem"]').focus();
+                    } else if (event.target.closest && event.target.closest('[role="menu"]')) {
+                        const items = [...menu.querySelectorAll('[role="menuitem"]')];
+                        const index = items.indexOf(event.target.closest('[role="menuitem"]'));
+                        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                            event.preventDefault();
+                            const offset = event.key === 'ArrowDown' ? 1 : -1;
+                            items[(index + offset + items.length) % items.length].focus();
+                        } else if (event.key === 'Home' || event.key === 'End') {
+                            event.preventDefault();
+                            items[event.key === 'Home' ? 0 : items.length - 1].focus();
+                        }
+                    }
+                });
+
+                document.addEventListener('jolt-network-request', () => {
+                    if (networkOverlay.classList.contains('show')) renderRequests();
+                });
+            })();
+    </script>
     <script>
         const jsEngines = {
             'Chromium': 'V8',
@@ -1269,12 +2091,12 @@
         let currentSrc = '';
 
         async function executeCode() {
-            runTxt.textContent = 'Running…';
             consoleScreen.innerHTML = '';
             const outputStart = consoleOutputCount;
 
             const src = codeInput.value;
             if (!src.trim()) { console.warn('The editor is empty. Write some code first!'); return; }
+            runTxt.textContent = 'Running…';
             currentSrc = src;
 
             try {
@@ -1618,7 +2440,7 @@
         });
 
         (function externalScriptLoader() {
-            const menuBtn = document.getElementById('scripts-menu-btn');
+            const menuBtn = document.getElementById('menu-external-scripts');
             const overlay = document.getElementById('script-modal-overlay');
             const closeBtn = document.getElementById('script-modal-close');
             const urlInput = document.getElementById('script-url-input');
@@ -2245,6 +3067,84 @@
                         break;
                 }
             }, true);
+        })();
+    </script>
+    <script>
+        (() => {
+            function createRipple(button, clientX, clientY) {
+                const bounds = button.getBoundingClientRect();
+                const x = clientX - bounds.left;
+                const y = clientY - bounds.top;
+                const size = 2 * Math.hypot(
+                    Math.max(x, bounds.width - x),
+                    Math.max(y, bounds.height - y)
+                );
+                const ripple = document.createElement('span');
+
+                button.classList.add('jolt-directional-ripple-button');
+                ripple.className = 'jolt-directional-ripple';
+                ripple.style.setProperty('--ripple-x', `${x}px`);
+                ripple.style.setProperty('--ripple-y', `${y}px`);
+                ripple.style.setProperty('--ripple-size', `${size}px`);
+                ripple.addEventListener('animationend', () => ripple.remove(), { once: true });
+                button.appendChild(ripple);
+            }
+
+            document.addEventListener('pointerdown', (event) => {
+                if (!(event.target instanceof Element)) return;
+
+                const button = event.target.closest('button:not(:disabled), a.jolt-menu-action');
+                if (button) createRipple(button, event.clientX, event.clientY);
+            }, true);
+
+            document.addEventListener('click', (event) => {
+                if (event.detail !== 0 || !(event.target instanceof Element)) return;
+
+                const button = event.target.closest('button:not(:disabled), a.jolt-menu-action');
+                if (!button) return;
+
+                const bounds = button.getBoundingClientRect();
+                createRipple(button, bounds.left + bounds.width / 2, bounds.top + bounds.height / 2);
+            }, true);
+        })();
+    </script>
+    <script>
+        (() => {
+            const countElement = document.getElementById('visitor-count');
+            const countDisplay = document.getElementById('visitor-count-display');
+            const endpoint = 'https://blazeinferno64.goatcounter.com/counter/TOTAL.json';
+
+            if (!/^https?:$/.test(window.location.protocol)) {
+                countElement.textContent = 'Deploy to view';
+                countDisplay.title = 'GoatCounter only tracks deployed web pages.';
+                return;
+            }
+
+            const tracker = document.createElement('script');
+            tracker.dataset.goatcounter = 'https://blazeinferno64.goatcounter.com/count';
+            tracker.src = 'https://gc.zgo.at/count.js';
+            tracker.async = true;
+            document.head.appendChild(tracker);
+
+            fetch(endpoint, { headers: { Accept: 'application/json' } })
+                .then((response) => {
+                    if (!response.ok) {
+                        throw new Error(`GoatCounter returned HTTP ${response.status}`);
+                    }
+                    return response.json();
+                })
+                .then((data) => {
+                    if (typeof data.count !== 'string' && typeof data.count !== 'number') {
+                        throw new Error('GoatCounter returned an invalid total count.');
+                    }
+                    countElement.textContent = String(data.count);
+                })
+                .catch((error) => {
+                    countElement.textContent = 'Unavailable';
+                    countDisplay.title = error.message.includes('HTTP 403') || error instanceof TypeError
+                        ? "GoatCounter denied the public counter request. Enable 'Allow adding visitor counts on your website' in GoatCounter site settings, then reload."
+                        : 'GoatCounter could not provide the total count. Check that the public visitor counter is enabled in GoatCounter site settings.';
+                });
         })();
     </script>
 </body>
