@@ -467,7 +467,7 @@ const renderProjectCard = async (projectConfig, index) => {
         document.getElementById(`${uid}-created`).innerText =
             `${formatDate(data.created_at)} (${lastUpdated(data.created_at)})`;
         document.getElementById(`${uid}-updated`).innerText =
-            `${formatDate(data.updated_at)} (${lastUpdated(data.updated_at)})`;
+            `${formatDate(data.pushed_at)} (${lastUpdated(data.pushed_at)})`;
     } catch (error) {
         console.error(`Failed to load project "${repo}":`, error);
         document.getElementById(`${uid}-title`).innerText = repo;
@@ -526,14 +526,14 @@ window.onload = async (e) => {
         //console.log(user);
         //const updatedDate = new Date(user.updated_at);
 
-        aboutDb.datetime = userRepo.updated_at;
-        document.querySelector(".info-db").title = `This was last updated on ${formatDate(userRepo.updated_at)} (${lastUpdated(userRepo.updated_at)})`;
+        aboutDb.datetime = userRepo.pushed_at;
+        document.querySelector(".info-db").title = `This was last updated on ${formatDate(userRepo.pushed_at)} (${lastUpdated(userRepo.pushed_at)})`;
         document.querySelector(".followers").innerText = `Followers: ${user.followers}`;
         document.querySelector(".following").innerText = `Following: ${user.following}`;
-        aboutDb.innerText = `${formatDate(userRepo.updated_at)} (${lastUpdated(userRepo.updated_at)})`;
+        aboutDb.innerText = `${formatDate(userRepo.pushed_at)} (${lastUpdated(userRepo.pushed_at)})`;
 
         const mainInfo = await client.getSpecificRepo(username, "blazeinferno64.github.io");
-        websiteUpdateText.innerText = `Last updated: ${formatDate(mainInfo.updated_at)} (${lastUpdated(mainInfo.updated_at)})`;
+        websiteUpdateText.innerText = `Last updated: ${formatDate(mainInfo.pushed_at)} (${lastUpdated(mainInfo.pushed_at)})`;
 
 
 
@@ -659,7 +659,7 @@ tryCodeBtn.addEventListener("click", (e) => {
     //alert(`This will open Jolt, an online JavaScript playground, in a new tab with the code already filled in for you to try out!`);
     changePopupMsg(`This will open Jolt, an online JavaScript playground, in a new tab with the code already filled in for you to try out!`);
     openPopup();
-    const myCodeURL = '?code=Ly8gUHVibGljIGlwIGxvb2t1cCBhcGkgLS0%2BIGZyZWUgcHVibGljIGlwIGxvb2t1cCBzZXJ2aWNlCmNvbnN0IGlwVVJMID0gImh0dHBzOi8vYmxhemUtc2VydmVyLXg3NXAub25yZW5kZXIuY29tL2FwaS9pcCI7Ci8vVXNlcnMgYXBpIC0%2BIGZldGNoZXMgZHVtbXkgdXNlcnMgZGF0YQpjb25zdCB1c2Vyc1VSTCA9ICJodHRwczovL2JsYXplLXNlcnZlci14NzVwLm9ucmVuZGVyLmNvbS9hcGkvdXNlcnMiCi8vUHJveHkgYXBpIC0%2BIGp1c3QgYWRkID91cmw9e3NvbWVfdXJsfSB0byBsb2FkIGl0CmNvbnN0IHByb3h5VVJMID0gImh0dHBzOi8vYmxhemUtc2VydmVyLXg3NXAub25yZW5kZXIuY29tL2FwaS9wcm94eSIKLy8gU3RhcnQgdGhpcyByZXF1ZXN0IHVzaW5nIGZldGNoIGFwaQpjb25zdCByZXMgPSBhd2FpdCBmZXRjaCh1c2Vyc1VSTCk7CmNvbnN0IGRhdGEgPSBhd2FpdCByZXMuanNvbigpOwpjb25zb2xlLmxvZyhkYXRhKTs%3D&run=true';
+    const myCodeURL = '?code=Ly8gUHVibGljIGlwIGxvb2t1cCBhcGkgLT4gZnJlZSBwdWJsaWMgaXAgbG9va3VwIHNlcnZpY2UKLy8gSGVyZSA%2FZm9ybWF0PWpzb24sIGlzIG9wdGlvbmFsICYgdGVsbHMgdGhlIHNlcnZlciB0byByZXR1cm4gYXMganNvbgovLyBTdXBwb3J0ZWQgcGFyYW1zIGZvciA%2FZm9ybWF0IGFyZSAtPiBqc29uLCBodG1sLCBjc3YKY29uc3QgaXBVUkwgPSAiaHR0cHM6Ly9ibGF6ZS1zZXJ2ZXIteDc1cC5vbnJlbmRlci5jb20vYXBpL2lwP2Zvcm1hdD1qc29uIjsKLy9Vc2VycyBhcGkgLT4gZmV0Y2hlcyBkdW1teSB1c2VycyBkYXRhCmNvbnN0IHVzZXJzVVJMID0gImh0dHBzOi8vYmxhemUtc2VydmVyLXg3NXAub25yZW5kZXIuY29tL2FwaS91c2VycyIKLy9Qcm94eSBhcGkgLT4ganVzdCBhZGQgP3VybD17c29tZV91cmx9IHRvIGxvYWQgaXQKY29uc3QgcHJveHlVUkwgPSAiaHR0cHM6Ly9ibGF6ZS1zZXJ2ZXIteDc1cC5vbnJlbmRlci5jb20vYXBpL3Byb3h5IgovLyBTdGFydCB0aGlzIHJlcXVlc3QgdXNpbmcgdGhlIG5hdGl2ZSBmZXRjaCBhcGkKY29uc3QgcmVzID0gYXdhaXQgZmV0Y2godXNlcnNVUkwpOwpjb25zdCBkYXRhID0gYXdhaXQgcmVzLmpzb24oKTsKY29uc29sZS5sb2coZGF0YSk7&run=true';
     const constructedLink = `${window.location.origin}/jolt.html${myCodeURL}`;
     setTimeout(() => {
         window.open(constructedLink, "_blank");
