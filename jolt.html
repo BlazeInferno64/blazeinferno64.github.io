@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="keywords"
         content="Jolt, BlazeInferno64, online code editor, JavaScript editor, browser-based code editor, free code editor, minimalistic code editor, fast code editor">
-    <meta name="description" content=" Jolt is a fast and minimalistic online code editor for JavaScript">
+    <meta name="description" content="Jolt is a fast and minimalistic online code editor for JavaScript">
     <title>Jolt - The fast minimalistic code editor | Made by BlazeInferno64 | Free online browser-based code editor for
         JavaScript, TypeScript & JSON now directly in your browser!</title>
     <link rel="icon" href="./public/img/jolt.png" type="image/x-icon">
@@ -150,22 +150,131 @@
             border-bottom: 1px solid #2d313f;
         }
 
-        .lang-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            height: 100%;
-            padding: 0 4px;
-            font-family: 'Inter', sans-serif;
-            font-size: 12px;
-            font-weight: 600;
-            color: #04d671;
-            letter-spacing: 0.5px;
-            border-bottom: 2px solid #04d671;
+        /* ── Jolt heading / branding ── */
+        .editor-header::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: -1px;
+            height: 1px;
+            background: linear-gradient(90deg,
+                    rgba(4, 214, 113, 0.55) 0%,
+                    rgba(4, 214, 113, 0.12) 38%,
+                    rgba(4, 214, 113, 0) 70%);
+            pointer-events: none;
         }
 
-        .lang-badge i {
-            font-size: 13px;
+        .editor-header-branding {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            height: 100%;
+            min-width: 0;
+        }
+
+        .jolt-brand-icon-wrap {
+            position: relative;
+            display: grid;
+            place-items: center;
+            width: 32px;
+            height: 32px;
+            flex: 0 0 auto;
+            overflow: hidden;
+            border-radius: 10px;
+            color: #04d671;
+        }
+
+        .jolt-brand-icon {
+            width: 23px;
+            height: 23px;
+            border-radius: 6px;
+            object-fit: cover;
+        }
+
+        .jolt-brand-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+            color: #dce5ef;
+            font-family: 'Inter', sans-serif;
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 0.01em;
+            line-height: 1;
+            white-space: nowrap;
+        }
+
+        .jolt-brand-title strong {
+            flex: 0 0 auto;
+            font-family: "NType 82", 'Inter', sans-serif;
+            font-size: 17px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            background: linear-gradient(120deg, #3dffa0 0%, #04d671 45%, #00b8a0 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            color: #04d671;
+            filter: drop-shadow(0 0 8px rgba(4, 214, 113, 0.35));
+        }
+
+        .jolt-brand-divider {
+            flex: 0 0 auto;
+            width: 1px;
+            height: 14px;
+            background: linear-gradient(180deg, transparent, #3a4052 30%, #3a4052 70%, transparent);
+        }
+
+        .jolt-brand-tagline {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: #8d99b0;
+            font-family: "NType 82", 'Inter', sans-serif;
+            text-transform: uppercase;
+            font-size: 10.5px;
+            font-weight: 600;
+            letter-spacing: 0.14em;
+        }
+
+        @media (max-width: 480px) {
+            .editor-header-branding {
+                gap: 8px;
+            }
+
+            .jolt-brand-icon-wrap {
+                width: 30px;
+                height: 30px;
+            }
+
+            .jolt-brand-title {
+                gap: 8px;
+            }
+
+            .jolt-brand-title strong {
+                font-size: 15px;
+            }
+
+            .jolt-brand-tagline {
+                font-size: 9.5px;
+                letter-spacing: 0.1em;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .editor-header {
+                padding: 0 10px;
+            }
+
+            .jolt-brand-title strong {
+                font-size: 14px;
+            }
+
+            .jolt-brand-tagline {
+                font-size: 9px;
+                letter-spacing: 0.06em;
+            }
         }
 
         .editor-wrap {
@@ -1369,21 +1478,10 @@
             letter-spacing: 0.02em;
         }
 
-        .lang-badge,
         .drop-hint,
         .header-dropdown-menu button,
         .header-dropdown-menu .jolt-menu-action {
             font-family: "NType 82", 'Inter', sans-serif;
-        }
-
-        .lang-badge {
-            color: #ffd166;
-            border-bottom-color: #ffd166;
-            font-size: 13px;
-        }
-
-        .lang-badge i {
-            color: #ffd166;
         }
 
         .editor-textarea,
@@ -1508,8 +1606,15 @@
 <body>
     <div class="code">
         <div class="editor-header">
-            <div class="lang-badge">
-                <i class="fab fa-js-square"></i> JavaScript
+            <div class="editor-header-branding">
+                <span class="jolt-brand-icon-wrap" aria-hidden="true">
+                    <img class="jolt-brand-icon" src="./public/img/jolt.png" alt="">
+                </span>
+                <span class="jolt-brand-title">
+                    <strong>Jolt</strong>
+                    <span class="jolt-brand-divider" aria-hidden="true"></span>
+                    <span class="jolt-brand-tagline">The all in one JS editor</span>
+                </span>
             </div>
             <button id="scripts-menu-btn" class="header-menu-btn" title="Open menu"
                 aria-label="Open menu" aria-haspopup="menu" aria-expanded="false"
@@ -1667,7 +1772,17 @@
             const maxStoredRequests = 100;
             let totalRequests = 0;
 
+            function isVisitorCounterRequest(url) {
+                try {
+                    return new URL(url, window.location.href).hostname === 'counter-api-kappa.vercel.app';
+                } catch {
+                    return false;
+                }
+            }
+
             function recordRequest(request) {
+                if (isVisitorCounterRequest(request.url)) return;
+
                 totalRequests += 1;
                 requests.push({ ...request, id: totalRequests, timestamp: new Date().toISOString() });
                 if (requests.length > maxStoredRequests) requests.shift();
@@ -2379,6 +2494,99 @@
         console.warn = (...a) => { _warn(...a); appendLog(processArgs(a), 'warn'); };
         console.error = (...a) => { _error(...a); appendLog(processArgs(a), 'error'); };
 
+        ['debug', 'info', 'dir', 'dirxml', 'table', 'group', 'groupCollapsed'].forEach(method => {
+            if (typeof console[method] !== 'function') return;
+            const original = console[method].bind(console);
+            console[method] = (...args) => {
+                original(...args);
+                if (args.length) appendLog(processArgs(args), 'log');
+            };
+        });
+
+        if (typeof console.trace === 'function') {
+            const _trace = console.trace.bind(console);
+            console.trace = (...args) => {
+                _trace(...args);
+                const items = args.length
+                    ? processArgs(args)
+                    : [{ type: 'text', content: new Error().stack || 'Trace' }];
+                appendLog(items, 'log');
+            };
+        }
+
+        if (typeof console.assert === 'function') {
+            const _assert = console.assert.bind(console);
+            console.assert = (condition, ...args) => {
+                _assert(condition, ...args);
+                if (!condition) {
+                    appendLog(processArgs(args.length ? args : ['Assertion failed']), 'error');
+                }
+            };
+        }
+
+        const consoleCounts = new Map();
+        if (typeof console.count === 'function') {
+            const _count = console.count.bind(console);
+            console.count = (label = 'default') => {
+                _count(label);
+                const key = String(label);
+                const count = (consoleCounts.get(key) || 0) + 1;
+                consoleCounts.set(key, count);
+                appendLog(processArgs([`${key}: ${count}`]), 'log');
+            };
+        }
+
+        if (typeof console.countReset === 'function') {
+            const _countReset = console.countReset.bind(console);
+            console.countReset = (label = 'default') => {
+                _countReset(label);
+                consoleCounts.delete(String(label));
+            };
+        }
+
+        const consoleTimers = new Map();
+        if (typeof console.time === 'function') {
+            const _time = console.time.bind(console);
+            console.time = (label = 'default') => {
+                _time(label);
+                const key = String(label);
+                if (!consoleTimers.has(key)) consoleTimers.set(key, performance.now());
+            };
+        }
+
+        if (typeof console.timeLog === 'function') {
+            const _timeLog = console.timeLog.bind(console);
+            console.timeLog = (label = 'default', ...args) => {
+                _timeLog(label, ...args);
+                const start = consoleTimers.get(String(label));
+                if (start !== undefined) {
+                    appendLog(processArgs([`${label}: ${(performance.now() - start).toFixed(3)} ms`, ...args]), 'log');
+                }
+            };
+        }
+
+        if (typeof console.timeEnd === 'function') {
+            const _timeEnd = console.timeEnd.bind(console);
+            console.timeEnd = (label = 'default') => {
+                _timeEnd(label);
+                const key = String(label);
+                const start = consoleTimers.get(key);
+                if (start !== undefined) {
+                    appendLog(processArgs([`${key}: ${(performance.now() - start).toFixed(3)} ms`]), 'log');
+                    consoleTimers.delete(key);
+                }
+            };
+        }
+
+        if (typeof console.clear === 'function') {
+            const _clear = console.clear.bind(console);
+            console.clear = (...args) => {
+                _clear(...args);
+                consoleScreen.innerHTML = '';
+                consoleScreen.scrollTop = 0;
+            };
+        }
+
         runBtn.addEventListener('click', executeCode);
 
         function closeToast() {
@@ -2596,18 +2804,17 @@
             const dropHint = document.getElementById('drop-hint');
             const dropHintText = document.getElementById('drop-hint-text');
             const dropHintIcon = document.getElementById('drop-hint-icon');
-            const langBadge = document.querySelector('.lang-badge');
 
             const DEFAULT_HINT_TEXT = 'Drop a .js, .json, or .ts file to load it';
             const DEFAULT_HINT_ICON = 'fa-solid fa-file-arrow-down';
 
             const LANGUAGES = {
-                js: { grammar: 'javascript', className: 'language-js', label: 'JavaScript', icon: 'fab fa-js-square' },
-                mjs: { grammar: 'javascript', className: 'language-js', label: 'JavaScript', icon: 'fab fa-js-square' },
-                cjs: { grammar: 'javascript', className: 'language-js', label: 'JavaScript', icon: 'fab fa-js-square' },
-                json: { grammar: 'json', className: 'language-json', label: 'JSON', icon: 'fa-solid fa-file-code' },
-                ts: { grammar: 'typescript', className: 'language-typescript', label: 'TypeScript', icon: 'fa-solid fa-file-code' },
-                tsx: { grammar: 'typescript', className: 'language-typescript', label: 'TypeScript', icon: 'fa-solid fa-file-code' }
+                js: { grammar: 'javascript', className: 'language-js' },
+                mjs: { grammar: 'javascript', className: 'language-js' },
+                cjs: { grammar: 'javascript', className: 'language-js' },
+                json: { grammar: 'json', className: 'language-json' },
+                ts: { grammar: 'typescript', className: 'language-typescript' },
+                tsx: { grammar: 'typescript', className: 'language-typescript' }
             };
 
             let dragCounter = 0;
@@ -2620,7 +2827,6 @@
 
             function applyLanguage(info) {
                 currentLanguage = info.grammar;
-                langBadge.innerHTML = `<i class="${info.icon}"></i> ${info.label}`;
                 highlightCode.className = info.className;
                 highlightCode.parentElement.className = info.className;
             }
@@ -2722,7 +2928,17 @@
                 'String', 'Number', 'Boolean', 'Promise', 'Map', 'Set', 'WeakMap',
                 'WeakSet', 'Symbol', 'RegExp', 'Date', 'Error', 'TypeError', 'RangeError',
                 'fetch', 'setTimeout', 'setInterval', 'clearTimeout', 'clearInterval',
-                'Infinity', 'NaN', 'globalThis'
+                'Infinity', 'NaN', 'globalThis',
+                'Reflect', 'Proxy', 'Intl', 'BigInt', 'URL', 'URLSearchParams',
+                'localStorage', 'sessionStorage', 'location', 'navigator',
+                'performance', 'crypto', 'structuredClone', 'queueMicrotask',
+                'requestAnimationFrame', 'cancelAnimationFrame',
+                'parseInt', 'parseFloat', 'isNaN', 'isFinite',
+                'encodeURIComponent', 'decodeURIComponent', 'encodeURI', 'decodeURI',
+                'atob', 'btoa', 'alert', 'confirm', 'prompt',
+                'SyntaxError', 'ReferenceError', 'EvalError', 'URIError', 'AggregateError',
+                'AbortController', 'Headers', 'Request', 'Response', 'FormData', 'Blob',
+                'ArrayBuffer', 'Uint8Array', 'Int32Array', 'Float64Array', 'WeakRef'
             ];
 
             // Quick top-level shortcuts (typed without a leading "object.")
@@ -2734,18 +2950,116 @@
                 { label: 'parse', insertText: 'JSON.parse()', kind: 'fn' }
             ];
 
-            // Dot-triggered member completion for common built-ins
+            // Shared member lists for "instance" completions (see MEMBERS below)
+            const ARRAY_INSTANCE_MEMBERS = [
+                'map()', 'filter()', 'reduce()', 'forEach()', 'find()', 'findIndex()', 'includes()', 'indexOf()',
+                'push()', 'pop()', 'shift()', 'unshift()', 'slice()', 'splice()', 'concat()', 'join()',
+                'sort()', 'reverse()', 'some()', 'every()', 'flat()', 'flatMap()', 'fill()', 'at()',
+                'keys()', 'values()', 'entries()', 'findLast()', 'findLastIndex()', 'lastIndexOf()',
+                'reduceRight()', 'copyWithin()', 'toSorted()', 'toReversed()', 'toString()', 'length'
+            ];
+
+            const STRING_INSTANCE_MEMBERS = [
+                'length', 'toUpperCase()', 'toLowerCase()', 'trim()', 'split()', 'includes()', 'startsWith()', 'endsWith()',
+                'indexOf()', 'lastIndexOf()', 'slice()', 'substring()', 'replace()', 'replaceAll()', 'match()', 'matchAll()',
+                'padStart()', 'padEnd()', 'repeat()', 'charAt()', 'charCodeAt()', 'codePointAt()', 'at()', 'concat()',
+                'search()', 'trimStart()', 'trimEnd()', 'localeCompare()', 'normalize()',
+                'toLocaleUpperCase()', 'toLocaleLowerCase()', 'toString()'
+            ];
+
+            const STORAGE_MEMBERS = ['getItem()', 'setItem()', 'removeItem()', 'clear()', 'key()', 'length'];
+
+            const ERROR_INSTANCE_MEMBERS = ['message', 'name', 'stack', 'cause', 'toString()'];
+
+            const REGEX_INSTANCE_MEMBERS = [
+                'test()', 'exec()', 'source', 'flags', 'global', 'ignoreCase', 'multiline',
+                'sticky', 'unicode', 'lastIndex', 'toString()'
+            ];
+
+            // Dot-triggered member completion for common built-ins.
+            // Entries ending in "()" are inserted as calls (caret lands inside the parens);
+            // everything else is treated as a property.
             const MEMBERS = {
-                console: ['log()', 'error()', 'warn()', 'info()', 'table()', 'group()', 'groupEnd()', 'time()', 'timeEnd()', 'assert()', 'trace()', 'count()', 'clear()'],
-                Math: ['floor()', 'ceil()', 'round()', 'trunc()', 'random()', 'max()', 'min()', 'abs()', 'pow()', 'sqrt()', 'PI', 'E'],
+                console: ['log()', 'error()', 'warn()', 'info()', 'table()', 'group()', 'groupEnd()', 'time()', 'timeEnd()', 'assert()', 'trace()', 'count()', 'clear()',
+                    'debug()', 'dir()', 'groupCollapsed()', 'timeLog()', 'countReset()'],
+                Math: ['floor()', 'ceil()', 'round()', 'trunc()', 'random()', 'max()', 'min()', 'abs()', 'pow()', 'sqrt()', 'PI', 'E',
+                    'sign()', 'cbrt()', 'hypot()', 'log()', 'log2()', 'log10()', 'log1p()', 'exp()', 'expm1()',
+                    'sin()', 'cos()', 'tan()', 'asin()', 'acos()', 'atan()', 'atan2()',
+                    'sinh()', 'cosh()', 'tanh()', 'asinh()', 'acosh()', 'atanh()',
+                    'fround()', 'clz32()', 'imul()', 'LN2', 'LN10', 'LOG2E', 'LOG10E', 'SQRT2', 'SQRT1_2'],
                 JSON: ['stringify()', 'parse()'],
-                Object: ['keys()', 'values()', 'entries()', 'assign()', 'freeze()', 'create()', 'getPrototypeOf()', 'fromEntries()'],
+                Object: ['keys()', 'values()', 'entries()', 'assign()', 'freeze()', 'create()', 'getPrototypeOf()', 'fromEntries()',
+                    'defineProperty()', 'defineProperties()', 'getOwnPropertyNames()', 'getOwnPropertyDescriptor()',
+                    'getOwnPropertyDescriptors()', 'getOwnPropertySymbols()', 'setPrototypeOf()', 'isFrozen()',
+                    'seal()', 'isSealed()', 'preventExtensions()', 'isExtensible()', 'is()', 'hasOwn()', 'groupBy()'],
                 Array: ['isArray()', 'from()', 'of()'],
-                String: ['fromCharCode()'],
-                Number: ['isInteger()', 'isFinite()', 'parseFloat()', 'parseInt()'],
-                Promise: ['all()', 'race()', 'resolve()', 'reject()', 'allSettled()'],
-                document: ['querySelector()', 'querySelectorAll()', 'getElementById()', 'createElement()', 'addEventListener()'],
-                window: ['addEventListener()', 'setTimeout()', 'setInterval()', 'alert()', 'confirm()', 'prompt()']
+                String: ['fromCharCode()', 'fromCodePoint()', 'raw()'],
+                Number: ['isInteger()', 'isFinite()', 'parseFloat()', 'parseInt()',
+                    'isNaN()', 'isSafeInteger()', 'MAX_SAFE_INTEGER', 'MIN_SAFE_INTEGER', 'MAX_VALUE', 'MIN_VALUE',
+                    'EPSILON', 'POSITIVE_INFINITY', 'NEGATIVE_INFINITY', 'NaN'],
+                Promise: ['all()', 'race()', 'resolve()', 'reject()', 'allSettled()', 'any()'],
+                document: ['querySelector()', 'querySelectorAll()', 'getElementById()', 'createElement()', 'addEventListener()',
+                    'getElementsByClassName()', 'getElementsByTagName()', 'createTextNode()', 'createDocumentFragment()',
+                    'removeEventListener()', 'dispatchEvent()', 'hasFocus()',
+                    'body', 'head', 'title', 'documentElement', 'cookie', 'readyState', 'URL', 'referrer',
+                    'forms', 'images', 'links', 'activeElement'],
+                window: ['addEventListener()', 'setTimeout()', 'setInterval()', 'alert()', 'confirm()', 'prompt()',
+                    'removeEventListener()', 'clearTimeout()', 'clearInterval()', 'requestAnimationFrame()',
+                    'cancelAnimationFrame()', 'fetch()', 'open()', 'close()', 'scrollTo()', 'scrollBy()',
+                    'getComputedStyle()', 'matchMedia()', 'postMessage()', 'atob()', 'btoa()', 'structuredClone()',
+                    'location', 'navigator', 'localStorage', 'sessionStorage', 'document', 'performance', 'screen',
+                    'innerWidth', 'innerHeight', 'outerWidth', 'outerHeight', 'scrollX', 'scrollY', 'devicePixelRatio'],
+                globalThis: ['setTimeout()', 'setInterval()', 'clearTimeout()', 'clearInterval()', 'fetch()',
+                    'structuredClone()', 'queueMicrotask()', 'console', 'crypto', 'performance'],
+
+                // Static members of more built-ins
+                Date: ['now()', 'parse()', 'UTC()'],
+                Reflect: ['get()', 'set()', 'has()', 'ownKeys()', 'apply()', 'construct()', 'defineProperty()',
+                    'deleteProperty()', 'getPrototypeOf()', 'setPrototypeOf()', 'getOwnPropertyDescriptor()',
+                    'isExtensible()', 'preventExtensions()'],
+                Symbol: ['iterator', 'asyncIterator', 'for()', 'keyFor()', 'hasInstance', 'toPrimitive', 'toStringTag', 'species'],
+                Intl: ['DateTimeFormat()', 'NumberFormat()', 'RelativeTimeFormat()', 'PluralRules()', 'ListFormat()',
+                    'Collator()', 'Segmenter()', 'DisplayNames()', 'Locale()', 'getCanonicalLocales()'],
+                BigInt: ['asIntN()', 'asUintN()'],
+                Proxy: ['revocable()'],
+                URL: ['createObjectURL()', 'revokeObjectURL()', 'canParse()'],
+
+                // Browser objects
+                localStorage: STORAGE_MEMBERS,
+                sessionStorage: STORAGE_MEMBERS,
+                location: ['href', 'origin', 'protocol', 'host', 'hostname', 'port', 'pathname', 'search', 'hash',
+                    'reload()', 'assign()', 'replace()', 'toString()'],
+                navigator: ['userAgent', 'language', 'languages', 'platform', 'onLine', 'clipboard', 'geolocation',
+                    'cookieEnabled', 'hardwareConcurrency', 'maxTouchPoints', 'vendor', 'sendBeacon()', 'share()'],
+                clipboard: ['writeText()', 'readText()', 'write()', 'read()'],
+                performance: ['now()', 'mark()', 'measure()', 'getEntries()', 'getEntriesByName()', 'getEntriesByType()',
+                    'clearMarks()', 'clearMeasures()', 'timeOrigin', 'toJSON()'],
+                crypto: ['randomUUID()', 'getRandomValues()', 'subtle'],
+
+                // Conventional variable names -> instance members (same idea as the fetch
+                // Response detection below: the editor has no type info, so go by name)
+                arr: ARRAY_INSTANCE_MEMBERS,
+                array: ARRAY_INSTANCE_MEMBERS,
+                list: ARRAY_INSTANCE_MEMBERS,
+                items: ARRAY_INSTANCE_MEMBERS,
+                nums: ARRAY_INSTANCE_MEMBERS,
+                numbers: ARRAY_INSTANCE_MEMBERS,
+                str: STRING_INSTANCE_MEMBERS,
+                string: STRING_INSTANCE_MEMBERS,
+                date: ['getTime()', 'getFullYear()', 'getMonth()', 'getDate()', 'getDay()', 'getHours()', 'getMinutes()',
+                    'getSeconds()', 'getMilliseconds()', 'toISOString()', 'toLocaleDateString()', 'toLocaleTimeString()',
+                    'toLocaleString()', 'toDateString()', 'toTimeString()', 'toUTCString()', 'toJSON()',
+                    'setTime()', 'setFullYear()', 'setMonth()', 'setDate()', 'setHours()', 'setMinutes()',
+                    'setSeconds()', 'setMilliseconds()', 'getTimezoneOffset()',
+                    'getUTCFullYear()', 'getUTCMonth()', 'getUTCDate()', 'getUTCDay()', 'getUTCHours()',
+                    'getUTCMinutes()', 'getUTCSeconds()', 'valueOf()'],
+                map: ['get()', 'set()', 'has()', 'delete()', 'clear()', 'size', 'forEach()', 'keys()', 'values()', 'entries()'],
+                set: ['add()', 'has()', 'delete()', 'clear()', 'size', 'forEach()', 'keys()', 'values()', 'entries()'],
+                promise: ['then()', 'catch()', 'finally()'],
+                regex: REGEX_INSTANCE_MEMBERS,
+                regexp: REGEX_INSTANCE_MEMBERS,
+                err: ERROR_INSTANCE_MEMBERS,
+                error: ERROR_INSTANCE_MEMBERS
             };
 
             function memberEntry(raw) {
@@ -3093,14 +3407,14 @@
             document.addEventListener('pointerdown', (event) => {
                 if (!(event.target instanceof Element)) return;
 
-                const button = event.target.closest('button:not(:disabled), a.jolt-menu-action');
+                const button = event.target.closest('button:not(:disabled), a.jolt-menu-action, .jolt-brand-icon-wrap');
                 if (button) createRipple(button, event.clientX, event.clientY);
             }, true);
 
             document.addEventListener('click', (event) => {
                 if (event.detail !== 0 || !(event.target instanceof Element)) return;
 
-                const button = event.target.closest('button:not(:disabled), a.jolt-menu-action');
+                const button = event.target.closest('button:not(:disabled), a.jolt-menu-action, .jolt-brand-icon-wrap');
                 if (!button) return;
 
                 const bounds = button.getBoundingClientRect();
