@@ -75,6 +75,12 @@
             outline-offset: -3px;
         }
 
+        @media (hover: none) and (pointer: coarse) {
+            .mob-nav ul > li > a:focus:not(:focus-visible) {
+                outline: none;
+            }
+        }
+
         @keyframes material-ripple-expand {
             0% {
                 transform: scale(0.06);
@@ -707,11 +713,21 @@
                 }
             };
 
+            document.addEventListener("touchstart", event => {
+                const target = event.target;
+                const element = target instanceof Element ? target.closest(".mob-nav ul > li > a") : null;
+                const touch = event.changedTouches[0];
+                if (!element || !touch) return;
+
+                addRipple(element, touch.clientX, touch.clientY);
+            }, true);
+
             document.addEventListener("pointerdown", event => {
                 if (event.button !== 0) return;
                 const target = event.target;
                 const element = target instanceof Element ? target.closest(targetSelector) : null;
                 if (!element) return;
+                if (event.pointerType === "touch" && element.closest(".mob-nav ul > li")) return;
 
                 addRipple(element, event.clientX, event.clientY);
             }, true);
